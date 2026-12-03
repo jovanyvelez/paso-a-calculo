@@ -1,0 +1,19 @@
+:root {
+  --paper: #f7f8f2;
+  --surface: #fff;
+  --ink: #243d34;
+  --muted: #6d776e;
+  --green: #234d40;
+  --green-light: #e9efe7;
+  --lime: #e5efba;
+  --coral: #eea18a;
+  --line: #e3e7dd;
+  --purple: #eee7f6;
+  --radius: 22px;
+  --shadow: 0 8px 30px #253d3507;
+  --sidebar: 242px;
+  font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font-synthesis: none;
+}
