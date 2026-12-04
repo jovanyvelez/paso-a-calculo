@@ -2,7 +2,7 @@ const KEY = 'paso-a-calculo:v1';
 const newProfile = name => ({
   id: globalThis.crypto?.randomUUID?.() || `p-${Date.now()}-${Math.random().toString(36).slice(2)}`,
   name, createdAt: new Date().toISOString(), read: [], mastered: [],
-  attempts: [], activity: {}, diagnostic: null, goal: 4,
+  attempts: [], workshops: [], quizState: null, activity: {}, diagnostic: null, goal: 4,
 });
 let persistent = true;
 let data;
@@ -13,6 +13,9 @@ try {
         Array.isArray(p.read) && Array.isArray(p.mastered) && Array.isArray(p.attempts) &&
         p.activity && typeof p.activity === 'object')) {
     data = saved;
+    data.profiles.forEach(profile => {
+      if (!Array.isArray(profile.workshops)) profile.workshops = [];
+    });
     if (!data.profiles.some(p => p.id === data.active)) data.active = data.profiles[0].id;
   }
 } catch { persistent = false; }
@@ -21,7 +24,7 @@ if (!data) {
   data = { version: 1, active: profile.id, profiles: [profile] };
 }
 export function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(data)); }
+  try { localStorage.setItem(KEY, JSON.stringify(data)); persistent = true; }
   catch { persistent = false; }
 }
 export const isPersistent = () => persistent;
@@ -66,7 +69,20 @@ export function importData(text) {
       /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(n) && n >= 0));
     profile.attempts = p.attempts.filter(a => a && typeof a.lessonId === 'string' &&
       typeof a.correct === 'boolean' && typeof a.date === 'string').map(a =>
-      ({ lessonId: a.lessonId, correct: a.correct, date: a.date }));
+      ({ lessonId: a.lessonId, correct: a.correct, date: a.date,
+        ...(a.version===2 && typeof a.questionId==='string' ? {
+          version:2, questionId:a.questionId, solved:a.solved===true,
+          category:['concepto','razonamiento','procedimiento','aplicacion'].includes(a.category)?a.category:'procedimiento',
+          type:['numeric','choice','order'].includes(a.type)?a.type:'numeric',
+          mode:['diagnostico','guiada','recuperacion','ejercicios','evaluacion','taller','repaso','integrador','agilidad'].includes(a.mode)?a.mode:'ejercicios',
+          hints:Number.isInteger(a.hints)&&a.hints>=0&&a.hints<=3?a.hints:0,
+        }:{}),
+      })).slice(-10000);
+    profile.workshops = (Array.isArray(p.workshops) ? p.workshops : []).filter(r =>
+      r && typeof r.moduleId === 'string' && ['a', 'b', 'c'].includes(r.set) &&
+      Number.isInteger(r.correct) && r.correct >= 0 && r.correct <= 8 &&
+      r.total === 8 && typeof r.date === 'string').map(r =>
+      ({ moduleId: r.moduleId, set: r.set, correct: r.correct, total: r.total, date: r.date })).slice(-500);
     if (p.diagnostic && Array.isArray(p.diagnostic.results)) {
       const results = p.diagnostic.results.filter(r => r && typeof r.moduleId === 'string' &&
         typeof r.lessonId === 'string' && typeof r.correct === 'boolean').map(r =>

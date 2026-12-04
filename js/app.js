@@ -1,4 +1,4 @@
-import { currentRoute, quizRoutes } from './router.js';
+import { currentRoute, quizRoutes, isWorkshopQuiz } from './router.js';
 import { shell, footer } from './components/shell.js';
 import { icon } from './components/icons.js';
 import { escapeHTML } from './components/ui.js';
@@ -6,8 +6,11 @@ import { dashboard } from './views/dashboard.js';
 import { catalog, moduleView, lessonView, notFound } from './views/lessons.js';
 import { studyPlan } from './views/study-plan.js';
 import { practiceHub } from './views/practice.js';
+import { workshopsView, workshopView } from './views/workshop.js';
 import { progressView } from './views/progress.js';
 import { resourcesView } from './views/resources.js';
+import { labView, labIds, mountLabs } from './components/labs.js';
+import { lessons } from '../content/curriculum.js';
 import { startQuiz, quizView, clearQuiz, submitAnswer, quizAction, retryQuiz, rememberInput } from './views/quiz.js';
 import { getProfile, getProfiles, createProfile, switchProfile, updateProfile, exportData, importData, isPersistent } from './services/storage.js';
 import { markRead } from './services/progress.js';
@@ -17,24 +20,27 @@ let lastRoute = '';
 let filter = 'all';
 function announce(message) { document.getElementById('announcer').textContent = message; }
 function render({ focus = false, scroll = false } = {}) {
-  const route = currentRoute(), key = `${route.name}/${route.id || ''}`;
+  const route = currentRoute(), key = `${route.name}/${route.id || ''}/${route.sub || ''}`;
   if (key !== lastRoute) {
     clearQuiz();
     lastRoute = key;
   }
   app.innerHTML = shell(route.name);
   let view;
-  if (quizRoutes.has(route.name)) {
-    startQuiz(route.name, route.id);
+  if (quizRoutes.has(route.name) || isWorkshopQuiz(route)) {
+    startQuiz(route.name, route.id, route.sub);
     view = quizView();
   } else {
     const views = { inicio: dashboard, ruta: studyPlan, lecciones: () => catalog(filter),
       modulo: () => moduleView(route.id), leccion: () => lessonView(route.id),
+      talleres: workshopsView, taller: () => workshopView(route.id),
+      laboratorios: () => `<div class="page"><h1>Laboratorios para comprender</h1><p class="page-intro">Predice, manipula, contrasta y explica. Cada exploración también aparece dentro de las lecciones relacionadas.</p>${labIds.map(id=>`<details class="card lab-gallery"><summary>${lessons.find(l=>l.lab===id)?.title||id}</summary>${labView(id)}</details>`).join('')}</div>`,
       practica: practiceHub, progreso: progressView, recursos: resourcesView };
     view = (views[route.name] || notFound)();
   }
   const main = document.getElementById('main');
   main.innerHTML = view + footer;
+  mountLabs(main);
   document.title = `${main.querySelector('h1')?.textContent || 'Tu aprendizaje'} · Paso a Cálculo`;
   if (focus) main.focus({ preventScroll: true });
   if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
@@ -74,14 +80,14 @@ document.addEventListener('click', event => {
   if (action === 'print') window.print();
   if (action === 'export') { exportData(); announce('Copia de progreso descargada.'); }
   if (action === 'import') document.getElementById('import-file').click();
-  if (['hint', 'skip', 'next-question'].includes(action)) {
-    rememberInput(document.getElementById('answer')?.value || '');
+  if (['hint', 'skip', 'show-solution', 'next-question'].includes(action)) {
+    rememberInput(new FormData(document.getElementById('answer-form')).get('answer') || '');
     quizAction(action); render();
     if (action === 'next-question') {
-      (document.getElementById('answer') || document.querySelector('main')).focus({ preventScroll: true });
+      (document.querySelector('#answer-form input') || document.querySelector('main')).focus({ preventScroll: true });
       window.scrollTo({ top: 0, behavior: 'instant' });
     } else {
-      (document.querySelector('[data-action="next-question"]') || document.getElementById('answer'))?.focus({ preventScroll: true });
+      (document.querySelector('[data-action="next-question"]') || document.querySelector('#answer-form input'))?.focus({ preventScroll: true });
     }
     announce(action === 'hint' ? 'Pista disponible debajo del campo de respuesta.' : 'Contenido del ejercicio actualizado.');
   }
@@ -96,7 +102,7 @@ document.addEventListener('submit', event => {
     submitAnswer(values.get('answer')); render();
     const feedback = document.getElementById('quiz-feedback');
     announce(feedback?.textContent || '');
-    (document.querySelector('[data-action="next-question"]') || document.getElementById('answer'))?.focus({ preventScroll: true });
+    (document.querySelector('[data-action="next-question"]') || document.querySelector('#answer-form input'))?.focus({ preventScroll: true });
   }
   if (form.id === 'profile-form') {
     if (createProfile(values.get('nickname'))) { clearQuiz(); dialog.close(); render({ focus: true }); announce('Tu nuevo perfil está listo.'); }
@@ -113,6 +119,9 @@ document.addEventListener('submit', event => {
   }
 });
 document.addEventListener('change', async event => {
+  if(event.target.closest('#answer-form')) {
+    rememberInput(new FormData(document.getElementById('answer-form')).get('answer')||'');
+  }
   if (event.target.id !== 'import-file') return;
   const file = event.target.files?.[0];
   if (!file) return;
@@ -130,13 +139,30 @@ document.addEventListener('change', async event => {
     document.getElementById('main').prepend(notice);
   }
 });
+window.addEventListener('pagehide',()=>{
+  const form=document.getElementById('answer-form');
+  if(form)rememberInput(new FormData(form).get('answer')||'');
+});
+let printDetails=[];
+window.addEventListener('beforeprint',()=>{
+  printDetails=[...document.querySelectorAll('main details:not([open])')];
+  printDetails.forEach(detail=>{detail.open=true;});
+});
+window.addEventListener('afterprint',()=>{
+  printDetails.forEach(detail=>{detail.open=false;});
+  printDetails=[];
+});
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
     document.getElementById('sidebar')?.classList.remove('open');
     document.querySelector('.mobile-menu')?.setAttribute('aria-expanded', 'false');
   }
 });
-window.addEventListener('hashchange', () => render({ focus: true, scroll: true }));
+window.addEventListener('hashchange', () => {
+  document.getElementById('sidebar')?.classList.remove('open');
+  document.querySelector('.mobile-menu')?.setAttribute('aria-expanded', 'false');
+  render({ focus: true, scroll: true });
+});
 window.addEventListener('storage', event => {
   if (event.key === 'paso-a-calculo:v1') announce('El progreso cambió en otra pestaña. Recarga antes de seguir para evitar sobrescribirlo.');
 });

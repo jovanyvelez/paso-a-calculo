@@ -1,4 +1,5 @@
 import { curriculumQuestions, modules, getLesson } from '../../content/curriculum.js';
+import { workshops, workshopQuestions } from '../../content/workshops.js';
 export const shuffle = array => {
   const copy = [...array];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -9,23 +10,55 @@ export const shuffle = array => {
 };
 export function diagnosticQuestions() {
   const all = curriculumQuestions();
-  // Sample prerequisites only: the diagnostic does not assume prior calculus.
-  return modules.slice(0, 6).flatMap(m => shuffle(all.filter(q => q.moduleId === m.id)).slice(0, 2));
+  // Start with recovery, then sample prerequisite modules; never assume calculus.
+  const foundation = ['posicional','sumar-restar','multiplicar-dividir'].map(id=>
+    shuffle(all.filter(q=>q.lessonId===id&&q.type==='numeric'))[0]);
+  foundation.push(shuffle(all.filter(q=>q.moduleId==='fundamentos'&&q.type==='choice'))[0]);
+  return [...foundation,...modules.filter(m=>!['fundamentos','calculo','trigonometria'].includes(m.id))
+    .flatMap(m=>shuffle(all.filter(q=>q.moduleId===m.id)).slice(0,2))];
 }
+const workshopBank = () => workshops.flatMap(workshop =>
+  workshop.sets.flatMap(set => workshopQuestions(workshop.moduleId, set.id)));
 export function reviewQuestions(profile, count = 8) {
-  const all = curriculumQuestions();
-  const weakIds = [...new Set(profile.attempts.filter(a => !a.correct).map(a => a.lessonId))];
-  const weak = shuffle(all.filter(q => weakIds.includes(q.lessonId)));
-  const read = shuffle(all.filter(q => profile.read.includes(q.lessonId) && !weakIds.includes(q.lessonId)));
-  const rest = shuffle(all.filter(q => !weakIds.includes(q.lessonId) && !profile.read.includes(q.lessonId)));
-  return [...weak, ...read, ...rest].slice(0, count);
+  const all = [...curriculumQuestions(), ...workshopBank()];
+  const latest = new Map();
+  for(const a of profile.attempts) latest.set(a.questionId || a.lessonId,a);
+  const weakIds = [...new Set([...latest.values()].filter(a=>!a.correct).map(a=>a.lessonId))];
+  const seen=new Set(),chosen=[];
+  const add = list => {for(const q of list)if(!seen.has(q.id)&&chosen.length<count){seen.add(q.id);chosen.push(q);}};
+  add(shuffle(all.filter(q=>weakIds.includes(q.lessonId))).slice(0,3));
+  const explored = new Set([...profile.read,...profile.attempts.map(a=>a.lessonId)]);
+  // Interleave earlier modules instead of drilling only the last weak topic.
+  for(const m of modules) add(shuffle(all.filter(q=>q.moduleId===m.id&&explored.has(q.lessonId))).slice(0,1));
+  add(shuffle(all.filter(q=>explored.has(q.lessonId))));
+  add(shuffle(all.filter(q=>q.moduleId==='fundamentos')));
+  add(shuffle(all));
+  return chosen;
 }
 export function practiceQuestions(id) {
-  return curriculumQuestions().filter(q => q.lessonId === id);
+  return getLesson(id)?.questions || [];
+}
+export function retrievalQuestions(id) {
+  const l=getLesson(id);
+  if(!l) return [];
+  return [shuffle(l.questions.filter(q=>q.category==='concepto'))[0],
+    shuffle(l.questions.filter(q=>q.category==='razonamiento'))[0],
+    ...shuffle(l.questions.filter(q=>['procedimiento','aplicacion'].includes(q.category))).slice(0,2)].filter(Boolean);
+}
+export function guidedQuestions(id) { return practiceQuestions(id).slice(0,4); }
+export function moduleAssessment(id) {
+  const list=modules.find(m=>m.id===id);
+  if(!list)return [];
+  const moduleBank=curriculumQuestions().filter(q=>q.moduleId===id);
+  const conceptual=shuffle(moduleBank.filter(q=>['concepto','razonamiento'].includes(q.category))).slice(0,3);
+  const procedural=shuffle(moduleBank.filter(q=>!conceptual.includes(q))).slice(0,3);
+  const previous=modules.slice(0,modules.indexOf(list)).map(m=>m.id);
+  const earlier=shuffle(curriculumQuestions().filter(q=>previous.includes(q.moduleId))).slice(0,2);
+  return [...conceptual,...procedural,...(earlier.length?earlier:shuffle(moduleBank.filter(q=>!conceptual.includes(q)&&!procedural.includes(q))).slice(0,2))];
 }
 export function examQuestions() {
   const all = curriculumQuestions();
-  return modules.flatMap(m => shuffle(all.filter(q => q.moduleId === m.id)).slice(0, 2));
+  return modules.filter(m=>!m.optional).flatMap(m => shuffle(all.filter(q => q.moduleId === m.id)).slice(0, 2));
 }
 export function generatedQuestions() {
   const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;

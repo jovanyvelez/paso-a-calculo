@@ -1,95 +1,76 @@
 # Paso a Cálculo
 
-Aplicación educativa en español hecha exclusivamente con HTML, CSS y JavaScript
-nativo. Sin frameworks, dependencias, compilación, backend, analítica ni fuentes
-externas. Preparación general para cálculo diferencial: 8 módulos, 24 lecciones,
-48 preguntas explicadas y un generador adicional de operaciones y ecuaciones.
+Nivelación matemática en español, con HTML, CSS y JavaScript nativo. Sin
+frameworks, compilador, backend, analítica ni dependencias de ejecución.
 
-## Abrir el sitio
+**Comprender → representar → formalizar → practicar y aplicar.**
 
-JavaScript usa módulos ES: abre el proyecto con un servidor HTTP, no haciendo
-doble clic en `index.html`. Desde esta carpeta, si tienes Python:
+## Abrir y publicar
+
+Desde esta carpeta:
 
 ```sh
 python3 -m http.server 8080
 ```
 
-Visita http://localhost:8080. También sirve cualquier servidor estático o la
-extensión Live Server. No necesitas instalar paquetes. Para publicar, sube esta
-carpeta a un alojamiento estático HTTPS. Las rutas con `#` no necesitan reglas
-especiales del servidor. Conserva la estructura de directorios.
+Abre http://localhost:8080. Usa HTTP, no doble clic en `index.html`: se usan
+módulos ES. Para GitHub Pages publica esta carpeta desde el repositorio; los
+recursos son relativos y las rutas usan `#`, sin configuración de reescritura.
 
-## Funcionalidades
+## Qué incluye esta entrega
 
-- Diagnóstico orientativo de 12 preguntas de los primeros seis módulos.
-- Ruta flexible de cuatro semanas, sin bloqueo de contenidos.
-- Lecciones con conceptos, ejemplo resuelto, error frecuente e impresión.
-- Práctica por lección con pistas, segundo intento y explicación.
-- Repaso que prioriza dificultades registradas; integrador de 16 preguntas.
-- 8 preguntas generadas por sesión para practicar con números nuevos.
-- Perfiles locales por apodo, sin correos, contraseñas ni clasificaciones.
-- Historial, actividad semanal, meta flexible y progreso por módulo.
-- Exportación JSON e importación que agrega perfiles sin borrar los existentes.
-- Recursos externos opcionales y formulario de fórmulas imprimible.
-- Diseño adaptable, navegación con teclado y respeto por movimiento reducido.
+- 9 módulos, incluido recuperación aritmética opcional.
+- 45 lecciones con prerrequisitos, contexto, formalización, ejemplos y conexiones.
+- Tres referencias desarrolladas con más detalle: negativos, fracciones y pendiente.
+- 540 preguntas de lección (incluyen variantes paramétricas) y los 192 ejercicios
+  de los ocho talleres anteriores.
+- 21 exploraciones interactivas SVG con controles, preguntas y conclusiones.
+- Respuestas numéricas, selección múltiple y organización de pasos.
+- Práctica acompañada, tres pistas y solución completa voluntaria.
+- Diagnóstico, recuperación posterior, repaso intercalado, evaluaciones por
+  módulo e integrador.
+- Seis estados: sin iniciar, aprendizaje, práctica, dominio inicial,
+  consolidación y requiere repaso.
+- Perfiles locales, reanudación del cuestionario, exportación/importación,
+  impresión y adaptación móvil.
 
-## Estructura
+**Estado: entrega incremental, no curso integral editorialmente terminado.**
+Las otras 42 lecciones tienen ampliación funcional, pero requieren revisión
+individual y más diversidad de problemas. No se ha validado con estudiantes ni
+revisado externamente por un docente. Consulta el seguimiento antes de presentarlo
+como material único de estudio.
+
+## Organización
 
 ```text
-assets/                 Icono e identidad local
-css/variables.css       Colores, tipografía y constantes
-css/base.css            Elementos generales y accesibilidad
-css/layout.css          Navegación, columnas y adaptación móvil
-css/components.css      Tarjetas, lecciones, cuestionarios y formularios
-content/curriculum.js   Módulos, lecciones y banco de preguntas
-content/resources.js    Enlaces y fórmulas
-js/app.js               Inicialización y eventos
-js/router.js            Rutas hash
-js/components/          Iconos, componentes compartidos y estructura
-js/views/               Una vista por área funcional
-js/services/            Persistencia y cálculo del progreso
-js/learning/            Selección de ejercicios y validación numérica
-tests/                  Pruebas con el ejecutor nativo de Node
+content/curriculum.js          API de módulos y lecciones; contenido legado
+content/course-units.js        Nuevas unidades y familias procedimentales
+content/reference-lessons.js   Tres referencias autoradas individualmente
+content/workshops.js           Talleres anteriores, conservados
+content/resources.js           Recursos opcionales y fórmulas
+js/components/                Estructura, componentes y laboratorios
+js/views/                     Pantallas por área
+js/learning/                  Selección, validación y criterios de dominio
+js/services/                  Persistencia y progreso
+css/                          Identidad, lectura y adaptación móvil
+tests/                        Pruebas unitarias e integración opcional
+docs/                         Auditoría y documentación de continuidad
 ```
-
-## Modificar contenidos
-
-Añade un objeto a `modules` o una lección a `lessons` en
-`content/curriculum.js`. Usa identificadores únicos y un `module` existente.
-El constructor `lesson` contiene objetivo, conceptos, ejemplo con pasos,
-error frecuente y preguntas. El sitio calcula catálogos y progreso desde
-esos datos. La ruta semanal actual organiza los primeros ocho módulos en
-parejas; ajústala en `js/views/study-plan.js` si cambias esa estructura.
-
-Las preguntas tienen `prompt`, `answer` numérico, `hint` y `explanation`.
-La corrección acepta números finitos, notación científica y fracciones
-simples, no expresiones simbólicas ni código. La tolerancia es 0,0001
-por el máximo entre 1 y la magnitud de la respuesta esperada.
-
-Los contenidos se escriben en texto confiable dentro del código, nunca
-se importan del usuario. Los nombres y campos del usuario se escapan al
-renderizarlos. No uses HTML arbitrario procedente de archivos importados.
 
 ## Progreso y privacidad
 
-Se usa la clave `paso-a-calculo:v1` en `localStorage`, vinculada al origen
-(dominio, protocolo y puerto). Sincronizar entre dispositivos, cuentas
-privadas o compartir resultados requeriría infraestructura adicional.
-Los perfiles son visibles para cualquiera con acceso al mismo navegador.
-Utiliza una sola pestaña para estudiar: se advierten cambios de otra pestaña,
-pero no se fusionan concurrentemente.
+Se conserva la clave `paso-a-calculo:v1` de `localStorage`. Historial, lecturas,
+talleres y logros anteriores permanecen; estos últimos se muestran por separado,
+pues antes dos preguntas bastaban y no prueban consolidación con los criterios
+nuevos. No se necesita borrar el navegador para actualizar.
 
-Una lección se considera dominada tras responder sus dos preguntas al primer
-intento sin pistas. Un fallo posterior no borra un logro anterior. Leer una
-lección no implica dominarla. El repaso y diagnóstico registran intentos,
-pero solo la práctica específica acredita dominio. El indicador es una guía,
-no una certificación: la repetición de un banco pequeño no prueba dominio
-general. Complementa con procedimientos en papel y ejercicios nuevos.
+Los perfiles no tienen contraseña ni sincronización. Son visibles para quien
+use el mismo navegador y origen. Exporta copias antes de cambiar de dispositivo
+o borrar datos. Los JSON pueden contener apodos e historial: no los publiques.
 
-Si el navegador bloquea el almacenamiento, la aplicación funciona en memoria
-y recomienda exportar. El contenido local no hace peticiones a servicios
-externos, pero la primera carga necesita el servidor estático. No incluye
-service worker ni garantiza funcionamiento después de desconectarse.
+Una sesión del banco se puede reanudar por perfil. Abrir otra sesión reemplaza
+la pendiente; los intentos ya contestados se conservan. Los ejercicios aleatorios
+de agilidad no se reanudan. No se garantiza funcionamiento sin conexión.
 
 ## Pruebas
 
@@ -99,15 +80,21 @@ Con Node 22 o posterior:
 node --test tests/*.test.mjs
 ```
 
-Además, comprueba en navegador: navegación móvil, diagnóstico completo,
-pistas y errores, dominio de una lección, persistencia tras recargar, perfiles,
-exportación/importación, impresión y uso con teclado.
+Para integración, usa una instalación externa existente de Playwright:
 
-## Alcance educativo
+```sh
+PLAYWRIGHT_MODULE=/ruta/a/playwright/index.mjs node tests/browser-check.mjs
+```
 
-Contenido introductorio original basado en el objetivo de reforzar bases
-antes de cálculo. No se pudo consultar la respuesta del chat compartido,
-por lo que no se atribuyen a ese chat recomendaciones no verificadas.
-Los tiempos son orientativos; adapta la ruta al nivel y al temario real.
-Conviene una revisión docente antes de adoptarlo como único material
-de preparación. No hay tutor de IA ni corrección de procedimientos escritos.
+No es necesario instalar Playwright para ejecutar o publicar la aplicación.
+Los artefactos de prueba van a `test-results/`, excluido de Git.
+
+## Documentación
+
+- [Auditoría](docs/AUDITORIA.md)
+- [Mapa curricular](docs/CURRICULO.md)
+- [Decisiones y estándar editorial](docs/PEDAGOGIA.md)
+- [Modelo de datos y compatibilidad](docs/MODELO-DATOS.md)
+- [Cambios](docs/CAMBIOS.md)
+- [Pruebas ejecutadas y límites](docs/PRUEBAS.md)
+- [Seguimiento y próximos pasos](docs/SEGUIMIENTO.md)

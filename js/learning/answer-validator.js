@@ -15,3 +15,17 @@ export function validateAnswer(raw, expected) {
   if (value === null) return { valid: false, correct: false };
   return { valid: true, correct: Math.abs(value - expected) <= 0.0001 * Math.max(1, Math.abs(expected)) };
 }
+export function validateQuestion(raw, question) {
+  if(question.type==='choice') {
+    const valid=question.options.some(o=>o.id===raw);
+    return { valid, correct: valid && raw===question.answer };
+  }
+  if(question.type==='order') {
+    const value=String(raw||'').replaceAll(' ','');
+    const parts=value.split(',');
+    const valid=parts.length===question.items.length && new Set(parts).size===parts.length &&
+      parts.every(id=>question.items.some(item=>item.id===id));
+    return { valid, correct: valid && value===question.answer };
+  }
+  return validateAnswer(raw,question.answer);
+}

@@ -1,0 +1,126 @@
+// These three reference lessons have individually authored examples and exercises,
+// not just parameter changes. They establish the editorial target for the course.
+const numeric = (prompt,answer,hints,steps,feedback={}) => ({type:'numeric',prompt,answer,hints,steps,explanation:steps.join(' '),feedback});
+const choice = (prompt,options,answer,explanation,hints,extra={}) => ({
+  type:'choice',prompt,answer,options:options.map((text,i)=>({id:String(i),text})),explanation,hints,...extra,
+});
+const worked = (expression,strategy,steps,verification) => ({expression,strategy,steps,verification});
+export const referenceLessons = {
+  signos: {
+    objectives: ['Ordenar enteros y explicar su distancia al cero.', 'Interpretar sumas y restas como movimientos.', 'Justificar los signos de productos sin aplicar esa regla a sumas.', 'Resolver y comprobar operaciones combinadas con negativos.'],
+    segments: [
+      ['Posición no es distancia', '−6 está a la izquierda de −2: es menor. Pero su distancia al cero es mayor: |−6|=6 y |−2|=2. Distingue una pregunta de orden de una pregunta de distancia.'],
+      ['Sumar es cambiar de posición', 'Desde −6, sumar 9 recorre nueve unidades hacia la derecha y llega a 3. Sumar −2 recorre dos hacia la izquierda. La dirección la decide el número que sumas, no el signo de tu posición inicial.'],
+      ['Restar deshace un cambio', 'Si una deuda de 2 se cancela, tu saldo aumenta 2. Por eso 3−(−2)=3+2=5. Otra comprobación es la inversa: el resultado 5, al sumarle −2, debe devolver 3.'],
+      ['Por qué negativo por negativo es positivo', 'Queremos conservar la distributiva. Como 3+(−3)=0, entonces (−2)×[3+(−3)]=0. Al distribuir: −6+(−2)×(−3)=0. El producto que falta debe valer 6. No es una regla para sumar: −2+(−3)=−5.'],
+    ],
+    examples: [
+      worked('Saldo: −6 + 9', 'Representar la deuda y avanzar el ingreso.',
+        ['Parte de −6 en la recta: seis unidades por debajo de cero.', 'De las 9 que recibes, 6 cancelan la deuda: −6+6=0.', 'Quedan 3 del ingreso: 0+3=3. El saldo final es 3.'], 'Comprueba: 3−9=−6, el saldo inicial.'),
+      worked('Quitar una deuda: 3 − (−2)', 'Convertir la resta en suma del opuesto y verificar con la inversa.',
+        ['Restar −2 significa deshacer un cambio de −2.', 'Su opuesto es +2: 3−(−2)=3+2.', 'Sumamos dos unidades: 3+2=5.'], '5+(−2)=3. Recuperamos el valor anterior a la resta.'),
+      worked('(−4) × (−3)', 'Separar el valor absoluto del signo y justificar el signo por distributiva.',
+        ['Las magnitudes se multiplican: 4×3=12.', '(−4)×[3+(−3)]=0, porque el paréntesis vale cero.', 'Distribuye: −12+(−4)(−3)=0. El producto debe ser +12 para compensar −12.'], 'La división inversa comprueba: 12÷(−3)=−4.'),
+      worked('−2 × (3 − 7) + 5', 'Resolver primero la agrupación, luego el producto y finalmente la suma.',
+        ['Dentro del paréntesis: 3−7=−4.', 'Sustituye el bloque: −2×(−4)+5.', 'El producto de dos negativos es positivo: 8+5.', 'Suma al final: 13.'], 'Distribuir al inicio da −6+14+5=13; otro procedimiento válido coincide.'),
+    ],
+    questions: [
+      choice('¿Cuál número es mayor?', ['−8','−2','Son iguales'], '1','−2 está más a la derecha que −8. Sus distancias al cero son distintas de su orden.',
+        ['Compara posiciones, no magnitudes.','Imagina la recta: los números crecen hacia la derecha.','Desde −8 necesitas avanzar 6 para llegar a −2.']),
+      numeric('Calcula −8 + 13.',5,['Sumar un positivo mueve a la derecha.','Usa 8 del ingreso para llegar a cero.','−8+8=0 y quedan 5.'],['−8+13=−8+8+5.','−8+8=0.','0+5=5.'],{'-21':'Ese resultado no corresponde a avanzar 13 desde −8. La regla de multiplicar signos no sirve para sumar.','21':'Sumar las magnitudes ignora que las primeras 8 unidades cancelan la deuda.'}),
+      numeric('Calcula 4 − (−7).',11,['Restar es sumar el opuesto.','El opuesto de −7 es +7.','4−(−7)=4+7.'],['La resta de −7 deshace un desplazamiento hacia la izquierda.','4−(−7)=4+7.','El resultado es 11; 11+(−7)=4.'],{'-3':'−3 es el resultado de 4−7, pero aquí se resta el número −7. Revisa los dos signos con sus funciones diferentes.'}),
+      numeric('Calcula (−6) × (−4).',24,['En un producto, dos factores negativos dan positivo.','Multiplica las magnitudes 6 y 4.','6×4=24; el signo debe ser positivo.'],['6×4=24.','El producto de dos negativos es positivo por distributiva.','El resultado es 24. Dividir 24 entre −4 recupera −6.']),
+      choice('Una estudiante escribe −4+7=−11 porque los signos son distintos. ¿Qué revisión es correcta?', ['Debe aplicar la regla del producto a la suma.','Debe sumar magnitudes y dejar siempre negativo.','Debe avanzar 7 desde −4: el resultado es 3.'],'2','La suma describe un desplazamiento; las reglas de signos de productos no son reglas de suma.',
+        ['Identifica la operación real.','Representa −4 y un desplazamiento de +7.','Cuatro unidades llegan a cero y quedan tres.']),
+      numeric('A las 6 a. m. había −3 °C. La temperatura bajó 5 °C. ¿Cuál es la nueva temperatura?',-8,['Una bajada es un cambio negativo.','Escribe −3+(−5).','Desde −3 retrocede cinco unidades.'],['La temperatura inicial es −3.','Bajar 5 significa sumar −5: −3−5.','La nueva temperatura es −8 °C.']),
+      numeric('Un saldo de −18 se divide en 3 partes iguales. ¿Cuánto vale cada parte?',-6,['La división deshace un producto.','Busca q tal que 3q=−18.','Las magnitudes dan 18÷3=6; el signo es negativo.'],['Tres partes iguales deben sumar −18.','3×(−6)=−18.','Cada parte vale −6.']),
+      numeric('Calcula −20 + 6 − (−5).',-9,['Distingue suma y resta de negativo.','Convierte −(−5) en +5.','−20+6=−14.'],['−20+6−(−5)=−20+6+5.','−20+6=−14.','−14+5=−9.']),
+      choice('¿Qué igualdad justifica (−2)(−3)=6?', ['−6+(−2)(−3)=0, al distribuir (−2)(3−3).','−2+(−3)=6.','Todos los negativos se vuelven positivos en cualquier operación.'],'0','La distributiva y el producto por cero obligan a que el segundo término compense −6.',
+        ['Usa una propiedad que conserve la igualdad.','Elige un paréntesis que sume cero.','3+(−3)=0.']),
+      numeric('Calcula (−2) × (−3) × (−4).',-24,['Resuelve los productos de izquierda a derecha.','Los dos primeros negativos dan positivo.','(−2)(−3)=6; falta multiplicar por −4.'],['(−2)(−3)=6.','6×(−4)=−24.','Con tres factores negativos hay un signo negativo sin pareja.']),
+      numeric('¿Cuál es el valor absoluto de −12?',12,['Valor absoluto significa distancia al cero.','Una distancia no es negativa.','De −12 a 0 hay 12 unidades.'],['Ubica −12 a la izquierda del cero.','Cuenta la distancia, no la posición.','|−12|=12.']),
+      numeric('Calcula −2 × (3 − 8) − 4.',6,['Paréntesis, producto y resta, en ese orden.','Primero 3−8=−5.','(−2)(−5)=10.'],['3−8=−5.','−2×(−5)=10.','10−4=6. Comprueba distribuyendo: −6+16−4=6.']),
+    ],
+  },
+  'operar-fracciones': {
+    objectives: ['Explicar por qué sumar exige partes del mismo tamaño.', 'Representar sumas y restas con denominador común.', 'Distinguir suma, producto y división de fracciones.', 'Resolver un problema y comprobar si el tamaño de la respuesta es razonable.'],
+    segments: [
+      ['Antes de sumar: identifica el todo', 'Una mitad de una cinta y un tercio de otra solo pueden compararse si ambas unidades tienen la misma longitud. Fijamos una cinta de un metro como unidad. El denominador dice el tamaño de cada pieza; el numerador, cuántas piezas hay.'],
+      ['Por qué se busca denominador común', 'Cada mitad se corta en tres sextos y cada tercio en dos sextos. No se agrega cinta: 1/2=3/6 y 1/3=2/6. Ahora sumamos piezas de una misma medida: cinco sextos. El denominador 6 permanece porque la medida de cada pieza no cambió al reunirlas.'],
+      ['Restar usa la misma unidad pequeña', 'Para 3/4−1/6 podemos usar doceavos: 3/4=9/12 y 1/6=2/12. Quitamos dos de los nueve doceavos: quedan siete. No se resta el tamaño de las piezas.'],
+      ['No todas las operaciones piden lo mismo', 'Multiplicar 2/3 por 3/4 significa tomar dos tercios de tres cuartos: (2×3)/(3×4)=1/2. Dividir 3/4 entre 1/4 pregunta cuántos cuartos caben: tres. La inversa funciona porque multiplicar y dividir son operaciones que se deshacen.'],
+    ],
+    examples: [
+      worked('1/5 + 2/5', 'Contar piezas que ya tienen el mismo tamaño.',
+        ['Las dos fracciones nombran quintos del mismo entero.', 'Tomamos 1 quinto y añadimos 2 quintos: 1+2=3 piezas.', 'El tamaño sigue siendo un quinto: el resultado es 3/5.'], '3/5 es mayor que cada sumando y menor que un entero, como esperábamos.'),
+      worked('1/2 + 1/3', 'Subdividir en sextos sin cambiar ninguna cantidad.',
+        ['El mcm de 2 y 3 es 6: medio=3/6 y tercio=2/6.', '1/2+1/3=3/6+2/6.', 'Reúne numeradores sobre la misma unidad: (3+2)/6=5/6.'], 'En decimales: 0,5+0,333…=0,833…, que coincide con 5/6.'),
+      worked('3/4 − 1/6', 'Construir doceavos para quitar piezas iguales.',
+        ['El mcm de 4 y 6 es 12.', 'Multiplica 3/4 por 3/3: 9/12. Multiplica 1/6 por 2/2: 2/12.', 'Resta los numeradores: 9/12−2/12=7/12.'], 'La inversa comprueba: 7/12+1/6=7/12+2/12=9/12=3/4.'),
+      worked('Usaste 2/3 de una cinta de 1 m y después 1/4 m. ¿Cuánto queda?', 'Primero reunir lo usado; después restarlo de la unidad completa.',
+        ['Representa 2/3=8/12 y 1/4=3/12.', 'La cantidad usada es 8/12+3/12=11/12 m.', 'La cinta completa es 12/12 m.', 'Resta: 12/12−11/12=1/12 m.'], 'Usado+restante=11/12+1/12=1 m. La respuesta positiva pequeña tiene sentido.'),
+    ],
+    questions: [
+      choice('¿Por qué no sumamos directamente los denominadores en 1/2+1/3?', ['Porque la suma cuenta piezas del mismo tamaño, no crea una unidad de tamaño 1/5.','Porque el resultado debe ser entero.','Porque solo pueden sumarse fracciones propias.'],'0','Primero expresa ambas cantidades en una unidad común: sextos.',
+        ['El denominador nombra el tamaño de cada parte.','Una mitad son tres sextos; un tercio son dos sextos.','Se juntan cinco piezas de tamaño 1/6.']),
+      numeric('Calcula 2/7 + 3/7.',5/7,['Las partes ya son del mismo tamaño.','Suma las cantidades de séptimos.','2+3=5.'],['Ambos denominadores valen 7.','2/7+3/7=(2+3)/7.','Resultado: 5/7.'],{'5/14':'Sumar denominadores cambiaría la unidad de séptimos a catorceavos sin subdividir las cantidades.'}),
+      numeric('Calcula 1/2 + 1/4.',.75,['Convierte la mitad en cuartos.','1/2=2/4.','Suma 2/4+1/4.'],['1/2=2/4.','2/4+1/4=3/4.','3/4=0,75; puedes comprobar con 0,5+0,25.'],{'2/6':'2/6 no representa juntar una mitad y un cuarto. Usa partes del mismo tamaño.'}),
+      numeric('Calcula 5/6 − 1/3.',.5,['Expresa el tercio en sextos.','1/3=2/6.','Resta 5−2 y conserva la unidad sexto.'],['1/3=2/6.','5/6−2/6=3/6.','3/6=1/2. La suma inversa 1/2+1/3=5/6 comprueba.']),
+      choice('Una compañera propone 1/3+1/4=2/7. ¿Qué comprobación detecta el error?', ['2/7 es menor que 1/3, pero sumar 1/4 positivo debe aumentar 1/3.','Toda suma de fracciones debe ser mayor que 1.','El denominador siempre debe ser el mayor de los dos.'],'0','Una comprobación de tamaño ya lo descarta: no necesitas una calculadora para ver que un sumando positivo no puede reducir la cantidad.',
+        ['Pregunta si el resultado debe subir o bajar.','Compara 2/7 con 1/3 usando 6/21 y 7/21.','2/7<1/3, así que no puede ser la suma propuesta.']),
+      numeric('Calcula 3/4 − 1/6.',7/12,['Necesitas piezas iguales.','El mcm de 4 y 6 es 12.','3/4=9/12 y 1/6=2/12.'],['3/4=9/12 y 1/6=2/12.','9/12−2/12=7/12.','Sumar 2/12 recupera 9/12, así que la resta es coherente.']),
+      numeric('De una cinta de 1 m usas 2/3 m y luego 1/4 m. ¿Cuántos metros quedan?',1/12,['Calcula primero el total usado.','2/3=8/12 y 1/4=3/12.','Se usaron 11/12; el entero es 12/12.'],['Total usado: 8/12+3/12=11/12.','Cantidad inicial: 1=12/12.','Restante: 12/12−11/12=1/12 m.']),
+      numeric('Calcula (−1/2) + 3/4.',.25,['También puedes operar fracciones negativas.','−1/2=−2/4.','Suma −2/4+3/4.'],['−1/2=−2/4.','−2/4+3/4=1/4.','Resultado positivo: 0,25.']),
+      choice('¿Qué procedimiento suma 2/3 y 3/5 sin cambiar su valor?', ['(2×5+3×3)/15.','(2+3)/(3+5).','(2×3+3×5)/15.'],'0','2/3=10/15 y 3/5=9/15. La suma es 19/15. Los factores cruzados construyen equivalencias, no son un truco arbitrario.',
+        ['El denominador común puede ser 15.','Multiplica 2/3 por 5/5 y 3/5 por 3/3.','Los numeradores nuevos son 10 y 9.']),
+      numeric('Calcula (2/3) × (3/4).',.5,['Tomar una parte de otra cantidad es multiplicar.','Multiplica numeradores y denominadores.','6/12 se simplifica.'],['(2×3)/(3×4)=6/12.','Divide ambos términos entre 6: 1/2.','El producto es 0,5, menor que 3/4 porque tomamos solo dos tercios.']),
+      numeric('Calcula (3/4) ÷ (1/4).',3,['Pregunta cuántos cuartos caben en tres cuartos.','Tres piezas de 1/4 forman 3/4.','También puedes multiplicar por la inversa 4/1.'],['(3/4)×(4/1)=12/4.','12/4=3.','Comprueba: 3×1/4=3/4.']),
+      numeric('Calcula 2/3 + 3/5.',19/15,['El resultado puede ser mayor que 1.','El denominador común es 15.','2/3=10/15 y 3/5=9/15.'],['10/15+9/15=19/15.','Es una fracción impropia válida: 1+4/15.','En decimal es aproximadamente 1,2667; no recortes el resultado a 1.']),
+    ],
+  },
+  rectas: {
+    objectives: ['Pasar de situación a tabla, fórmula y gráfica.', 'Interpretar Δy/Δx y sus unidades.', 'Distinguir pendiente e intersección vertical.', 'Comparar crecimiento, decrecimiento, constancia y rectas verticales.'],
+    segments: [
+      ['Una cantidad inicial y un cambio', 'Un tanque empieza con 3 litros y recibe 2 litros cada minuto. A los tiempos 0,1,2,3 corresponden 3,5,7,9 litros. La salida inicial es 3, no la pendiente. El cambio por minuto es 2.'],
+      ['Por qué se divide subida entre avance', 'Entre t=1 y t=3, el volumen aumenta de 5 a 9: sube 4 litros en 2 minutos. Repartir ese cambio entre las 2 unidades de tiempo da 2 litros por minuto. Usar un intervalo más largo no cambia esta tasa porque el llenado es uniforme.'],
+      ['El signo tiene significado', 'Si un tanque pierde 2 litros por minuto, el cambio vertical es negativo y la pendiente es −2. Una línea horizontal tiene cambio vertical cero y pendiente cero. Una recta vertical no tiene pendiente finita: su cambio horizontal es cero.'],
+      ['De la situación a la fórmula', 'La expresión V(t)=2t+3 junta el crecimiento 2t y la cantidad inicial 3. Una gráfica de este modelo es una recta. El modelo físico exige t≥0 y deja de servir al vaciarse o llenarse el tanque, aunque la fórmula algebraica pueda evaluarse más allá.'],
+    ],
+    examples: [
+      worked('Tanque: 3 litros iniciales y +2 litros por minuto', 'Organizar una tabla antes de escribir la fórmula.',
+        ['En t=0: 3 litros. En t=1: 3+2=5 litros.', 'En t=2: 3+2+2=7 litros. La salida aumenta 2 por minuto.', 'Para t minutos se añaden 2t litros: V(t)=3+2t.', 'Entre 0 y 2: ΔV/Δt=(7−3)/(2−0)=4/2=2 L/min.'], 'Sustituir t=1 en la fórmula da 5, como en la tabla.'),
+      worked('Pendiente entre (1,3) y (4,9)', 'Comparar cambios con el mismo orden en numerador y denominador.',
+        ['Nombra el primer punto (x₁,y₁)=(1,3) y el segundo (x₂,y₂)=(4,9).', 'Cambio vertical: y₂−y₁=9−3=6.', 'Cambio horizontal: x₂−x₁=4−1=3.', 'Divide: m=6/3=2.'], 'Si inviertes ambos órdenes, (3−9)/(1−4)=(−6)/(−3)=2. No inviertas solo uno.'),
+      worked('La recta y=−2x+5', 'Leer el valor inicial y después el cambio por unidad.',
+        ['En x=0, y=5: la intersección vertical es (0,5).', 'En x=1, y=−2+5=3.', 'Cambio vertical: 3−5=−2; cambio horizontal: 1−0=1.', 'Pendiente: −2/1=−2. La recta baja al avanzar a la derecha.'], 'Una tabla x=0,1,2 produce y=5,3,1: el cambio sigue siendo −2.'),
+      worked('Una recta pasa por (2,7) y tiene pendiente 3. ¿Cuál es su fórmula?', 'Usar la tasa conocida para encontrar la cantidad inicial.',
+        ['Escribe la forma y=3x+b, dejando b sin conocer.', 'Sustituye el punto: 7=3(2)+b=6+b.', 'Resta 6 en ambos miembros: b=1.', 'La fórmula es y=3x+1.'], 'En x=2 da 7; en x=3 da 10. El aumento 3 confirma la pendiente.'),
+    ],
+    questions: [
+      choice('En un gráfico de litros frente a minutos, ¿qué significa una pendiente 2?', ['El tanque contiene siempre 2 litros.','El volumen aumenta 2 litros por cada minuto.','Cada litro tarda siempre 2 minutos.'],'1','La pendiente divide cambio de volumen entre cambio de tiempo; sus unidades son L/min.',
+        ['Identifica qué magnitud ocupa cada eje.','Divide unidades verticales entre horizontales.','2 L/min significa +2 litros por cada +1 minuto.']),
+      numeric('Calcula la pendiente entre (1,3) y (4,9).',2,['Compara diferencias, no coordenadas aisladas.','Δy=9−3; Δx=4−1.','Divide 6 entre 3.'],['Δy=6.','Δx=3.','m=6/3=2.'],{'2.25':'9/4 usa un solo punto. Cuando hay una intersección inicial no nula, necesitas diferencias entre dos puntos.'}),
+      numeric('En y=−3x+7, ¿cuál es la intersección con el eje y?',7,['En el eje vertical x=0.','Sustituye x=0.','−3×0+7=7.'],['x=0 en el eje y.','y=−3(0)+7=7.','El corte es (0,7); la pendiente es −3, otra magnitud.']),
+      numeric('Un tanque empieza con 3 L y gana 2 L por minuto. ¿Cuántos litros hay a los 4 minutos?',11,['Junta cantidad inicial y cambio acumulado.','Se añaden 2×4 litros.','La expresión es 3+8.'],['En 4 minutos se añaden 8 litros.','Volumen total: 3+8=11.','La respuesta es 11 L mientras el modelo de llenado siga siendo válido.']),
+      choice('Se calcula m=(9−3)/(1−4)=−2 entre (1,3) y (4,9). ¿Qué se debe corregir?', ['Nada: es una recta que sube con pendiente negativa.','El denominador debe ser 4−1 para mantener el mismo orden de puntos.','El numerador debe ser 9+3.'],'1','Restar en órdenes opuestos cambia solo un signo y produce la pendiente incorrecta.',
+        ['Los puntos deben ordenarse igual arriba y abajo.','Si usas y₂−y₁, usa también x₂−x₁.','El numerador eligió segundo menos primero.']),
+      numeric('Calcula la pendiente entre (0,5) y (2,1).',-2,['La salida disminuye mientras la entrada aumenta.','Δy=1−5=−4; Δx=2.','Divide −4 entre 2.'],['Δy=−4.','Δx=2.','m=−4/2=−2. El signo negativo describe decrecimiento.']),
+      numeric('¿Cuál es la pendiente de la recta y=5?',0,['La salida es siempre 5.','Entre dos entradas, Δy=5−5=0.','Divide 0 entre un cambio horizontal no nulo.'],['Elige x=0 y x=1.','m=(5−5)/(1−0)=0/1.','La pendiente es 0: una recta horizontal.']),
+      numeric('Una recta tiene pendiente 3 y pasa por (2,7). ¿Cuál es b en y=3x+b?',1,['Usa el punto para construir una ecuación.','7=3×2+b.','Resta 6 de ambos lados.'],['7=6+b.','7−6=b.','b=1, así que y=3x+1.']),
+      choice('¿Cuál descripción corresponde a la gráfica mostrada, y=−x+2?', ['Sube 1 unidad por cada paso a la derecha.','Baja 1 unidad por cada paso a la derecha y corta el eje y en 2.','Tiene pendiente 2 y pasa por el origen.'],'1','En x=0 la salida es 2; en x=1 es 1. El cambio vertical por unidad es −1.',
+        ['Localiza el corte con el eje vertical.','Compara las alturas en x=0 y x=1.','Pasa de 2 a 1 al avanzar una unidad.'],{graph:{m:-1,b:2}}),
+      numeric('Calcula la pendiente entre (−2,1) y (2,9).',2,['Resta números con signo con cuidado.','Δx=2−(−2)=4.','Δy=9−1=8.'],['Δy=8.','Δx=4.','m=8/4=2.']),
+      choice('¿Por qué x=2 no representa y como función de x?', ['Porque a x=2 le corresponden muchos valores de y.','Porque ninguna recta es función.','Porque las funciones no admiten entradas positivas.'],'0','La recta es vertical; una entrada tiene múltiples salidas y falla la unicidad de función.',
+        ['Imagina la recta vertical por x=2.','Los puntos (2,0) y (2,1) están en ella.','La misma entrada 2 tendría dos salidas distintas.']),
+      numeric('La temperatura pasa de 18 °C a 12 °C en 3 horas de descenso uniforme. ¿Cuál es la tasa de cambio en °C/h?',-2,['La variación es final menos inicial.','12−18=−6 °C.','Divide el cambio entre las 3 horas.'],['ΔT=−6 °C.','Δt=3 h.','ΔT/Δt=−6/3=−2 °C/h. El signo indica descenso.']),
+    ],
+  },
+};
+export function applyReference(lesson) {
+  const reference=referenceLessons[lesson.id];
+  if(!reference)return lesson;
+  return {...lesson,...reference,editorialStatus:'reference',
+    questions:reference.questions.map((q,i)=>({...q,id:`${lesson.id}:reference:${i}`,
+      category:[0,8,10].includes(i)?'concepto':i===4?'razonamiento':i<4?'procedimiento':'aplicacion',
+      level:i<4?'basico':i<8?'intermedio':'integracion',lessonId:lesson.id,moduleId:lesson.module}))};
+}

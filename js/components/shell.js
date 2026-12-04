@@ -3,12 +3,13 @@ import { escapeHTML } from './ui.js';
 import { getProfile, isPersistent } from '../services/storage.js';
 const links = [
   ['inicio', 'home', 'Mi espacio'], ['ruta', 'route', 'Mi ruta de estudio'],
-  ['lecciones', 'book', 'Todas las lecciones'], ['practica', 'pencil', 'Zona de práctica'],
+  ['lecciones', 'book', 'Todas las lecciones'], ['talleres', 'layers', 'Talleres'],
+  ['practica', 'pencil', 'Zona de práctica'],
   ['progreso', 'chart', 'Mi progreso'], ['recursos', 'spark', 'Caja de herramientas'],
 ];
 export function shell(route) {
   const p = getProfile();
-  const active = ['modulo', 'leccion'].includes(route) ? 'lecciones' : route;
+  const active = ['modulo', 'leccion'].includes(route) ? 'lecciones' : route === 'taller' ? 'talleres' : ['guiada','recuperacion','ejercicios','repaso','integrador','diagnostico','agilidad','laboratorios'].includes(route)?'practica':route;
   const label = links.find(([id]) => id === active)?.[2] || 'Mi espacio';
   const date = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long' }).format(new Date());
   return `<aside class="sidebar" id="sidebar" aria-label="Menú principal">

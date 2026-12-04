@@ -1,6 +1,6 @@
 import { modules, lessons, getModule } from '../../content/curriculum.js';
 import { getProfile } from '../services/storage.js';
-import { stats, overallProgress, nextLesson, weekDays } from '../services/progress.js';
+import { stats, overallProgress, nextLesson, weekDays, reviewRecommendations } from '../services/progress.js';
 import { icon, heroArt } from '../components/icons.js';
 import { escapeHTML, moduleCard, pageHeading } from '../components/ui.js';
 
@@ -9,7 +9,7 @@ export function dashboard() {
   const name = p.name === 'Estudiante' ? '¡Hola, qué bueno verte!' : `¡Hola, ${escapeHTML(p.name)}!`;
   const hasStarted = p.read.length || p.attempts.length;
   const startIndex = Math.max(0, modules.findIndex(m => m.id === next.module));
-  const visible = modules.slice(Math.min(startIndex, 4), Math.min(startIndex, 4) + 4);
+  const visible = modules.slice(Math.min(startIndex, modules.length-4), Math.min(startIndex, modules.length-4) + 4);
   return `<div class="page">${pageHeading(name, 'Este es tu espacio. Respira, confía y da el siguiente paso.', 'A tu ritmo, sin comparaciones')}
   <div class="dashboard-grid"><div>
     <section class="hero"><div class="hero-content"><div class="eyebrow">${icon('spark', 13)} TU CAMINO HACIA CÁLCULO</div>
@@ -25,8 +25,8 @@ export function dashboard() {
     <section><div class="section-heading"><h2>Tu próximo gran pequeño paso</h2><a class="text-link" href="#/lecciones">Ver toda la ruta ${icon('arrow', 14)}</a></div>
       <div class="module-grid">${visible.map(m => moduleCard(m, modules.indexOf(m))).join('')}</div>
     </section>
-    <section class="daily-card"><div><div class="eyebrow">UN POQUITO CADA DÍA</div><h3>${hasStarted ? `Continúa con ${getModule(next.module).short.toLowerCase()}` : '¿Y si hoy empiezas por conocerte mejor?'}</h3><p>${hasStarted ? `${next.title} · ${next.minutes} min de lectura orientativa` : 'Un diagnóstico de 12 preguntas, sin nota ni reloj.'}</p></div>
-      <a class="btn outline small" href="${hasStarted ? `#/leccion/${next.id}` : '#/diagnostico'}">${hasStarted ? 'Vamos allá' : 'Hacer diagnóstico'} ${icon('arrow', 14)}</a></section>
+    <section class="daily-card"><div><div class="eyebrow">UN POQUITO CADA DÍA</div><h3>${hasStarted ? `Continúa con ${getModule(next.module).short.toLowerCase()}` : '¿Y si hoy empiezas por conocerte mejor?'}</h3><p>${hasStarted ? `${next.title} · Una idea por sesión` : 'Un diagnóstico de 16 preguntas, incluidas bases aritméticas.'}</p></div>
+      <div class="settings-actions"><a class="btn outline small" href="${hasStarted ? `#/leccion/${next.id}` : '#/diagnostico'}">${hasStarted ? 'Vamos allá' : 'Hacer diagnóstico'} ${icon('arrow', 14)}</a><a class="btn secondary small" href="#/talleres">Talleres ${icon('layers', 14)}</a></div></section>
   </div><aside class="right-rail" aria-label="Tu avance">
     <section class="card progress-card"><h3>Así va tu camino <span style="float:right;color:#89987b">${icon('leaf', 17)}</span></h3>
       <div class="progress-ring" style="--progress:${progress}%"><div class="progress-ring-inner"><strong>${progress}%</strong><span>de tu ruta completada</span></div></div>
@@ -37,6 +37,7 @@ export function dashboard() {
       <div class="weekdays">${weekDays().map(d => `<div class="day"><span>${d.label}</span><span class="day-circle ${d.studied ? 'studied' : ''} ${d.today ? 'today' : ''}" aria-label="${d.date.toLocaleDateString('es')}${d.studied ? ': estudiaste' : ''}${d.today ? ': hoy' : ''}">${d.studied ? icon('check', 13) : d.date.getDate()}</span></div>`).join('')}</div>
       <div class="week-foot">${icon('spark', 13)} ${s.week ? `${s.week} ${s.week === 1 ? 'día de práctica esta semana' : 'días de práctica esta semana'}` : 'Hoy puede ser un buen comienzo'}</div>
     </section>
+    <section class="card"><h3>Recuerda antes de avanzar</h3><p>Recuperar sin mirar fortalece las conexiones anteriores.</p>${reviewRecommendations().slice(0,2).map(l=>`<p><a class="text-link" href="#/recuperacion/${l.id}">${l.title}</a></p>`).join('')}<a class="btn secondary small" href="#/repaso">Repaso intercalado</a></section>
     <section class="quote-card"><div class="quote-mark">“</div><blockquote>No se trata de ser buena en matemáticas.<br>Se trata de darte la oportunidad de aprender.</blockquote><p>UN RECORDATORIO PARA TI ♡</p></section>
   </aside></div></div>`;
 }

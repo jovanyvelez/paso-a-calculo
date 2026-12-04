@@ -1,0 +1,144 @@
+// Optional integration suite. No runtime dependency is added to the application.
+// PLAYWRIGHT_MODULE may point to an existing Playwright installation.
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { readFile, mkdir } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { lessons, getLesson } from '../content/curriculum.js';
+import { labIds } from '../js/components/labs.js';
+const { chromium }=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
+const root=fileURLToPath(new URL('../',import.meta.url));
+const artifacts=path.resolve(process.env.ARTIFACT_DIR||path.join(root,'test-results/browser'));
+await mkdir(artifacts,{recursive:true});
+const server=http.createServer(async(req,res)=>{
+  try {
+    const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+    if(!pathname.startsWith('/curso/')) {res.writeHead(404);res.end();return;}
+    const relative=pathname.slice('/curso/'.length)||'index.html';
+    const file=path.resolve(root,relative);
+    if(!file.startsWith(root)) {res.writeHead(403);res.end();return;}
+    res.setHeader('Content-Type',({'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml'})[path.extname(file)]||'text/plain');
+    res.end(await readFile(file));
+  } catch {res.writeHead(404);res.end('Not found');}
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const base=`http://127.0.0.1:${server.address().port}/curso/`;
+const browser=await chromium.launch({headless:true});
+const failures=[];
+try {
+  const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
+  page.on('pageerror',error=>failures.push(error.message));
+  page.on('response',response=>{if(response.status()>=400) failures.push(`${response.status()} ${response.url()}`);});
+  const go=async(route,heading)=>{
+    await page.goto(`${base}#/${route}`);
+    await page.waitForFunction(text=>document.querySelector('main h1')?.textContent.includes(text),heading);
+  };
+  const noOverflow=async(label)=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,label);
+  await go('inicio','¡Hola');
+  await page.screenshot({path:path.join(artifacts,'inicio.png'),fullPage:true});
+  for(const lesson of lessons) {
+    await go(`leccion/${lesson.id}`,lesson.title);
+    assert.ok(await page.locator('main').getByText('Comprueba lo aprendido',{exact:true}).count());
+    await noOverflow(lesson.id);
+  }
+  for(const id of ['signos','operar-fracciones','rectas']) {
+    await go(`leccion/${id}`,getLesson(id).title);
+    assert.equal(await page.locator('.worked-example').count(),4);
+    assert.equal(await page.locator('.lab').count(),1);
+    assert.ok(await page.locator('main').getByText('¿Qué necesitas recordar?',{exact:true}).count());
+    const slider=page.locator('.lab input[type=range]').first();
+    const before=await page.locator('.lab-math').innerText();
+    await slider.focus();await page.keyboard.press('ArrowRight');
+    assert.notEqual(await page.locator('.lab-math').innerText(),before);
+    await page.screenshot({path:path.join(artifacts,`${id}-desktop.png`),fullPage:true});
+  }
+  await go('laboratorios','Laboratorios');
+  assert.equal(await page.locator('[data-lab]').count(),labIds.length);
+  for(const id of labIds) {
+    const gallery=page.locator('.lab-gallery').filter({has:page.locator(`[data-lab="${id}"]`)});
+    await gallery.locator(':scope > summary').click();
+    const lab=page.locator(`[data-lab="${id}"]`),slider=lab.locator('input[type=range]').first();
+    const before=await lab.locator('.lab-math').innerText();
+    await slider.focus();await page.keyboard.press('ArrowRight');
+    assert.notEqual(await lab.locator('.lab-math').innerText(),before,`interactive ${id}`);
+    assert.ok(await lab.locator('svg[role=img][aria-label]').count());
+    await gallery.locator(':scope > summary').click();
+  }
+  await go('ejercicios/signos','Comprueba');
+  await page.locator('input[name=answer][value="1"]').check();
+  await page.locator('#answer-form button[type=submit]').click();
+  await page.locator('[data-action=next-question]').click();
+  await page.locator('#answer').fill('0/0');
+  await page.locator('#answer-form button[type=submit]').click();
+  assert.ok((await page.locator('#quiz-feedback').innerText()).includes('denominador'));
+  await page.locator('[data-action=hint]').click();
+  await page.locator('[data-action=hint]').click();
+  assert.equal(await page.locator('.notice ol li').count(),2);
+  await page.reload();
+  await page.locator('#answer').waitFor();
+  assert.ok((await page.locator('main').innerText()).includes('Retomaste tu sesión'));
+  assert.equal(await page.locator('.notice ol li').count(),2);
+  await page.locator('#answer').fill('5');
+  await page.locator('#answer-form button[type=submit]').click();
+  await page.locator('[data-action=next-question]').click();
+  for(const q of getLesson('signos').questions.slice(2)) {
+    if(q.type==='choice') await page.locator(`input[name=answer][value="${q.answer}"]`).check();
+    else await page.locator('#answer').fill(String(q.answer));
+    await page.locator('#answer-form button[type=submit]').click();
+    await page.locator('[data-action=next-question]').click();
+  }
+  assert.ok((await page.locator('main').innerText()).includes('Dominio inicial'));
+  const profile=await page.evaluate(()=>{const d=JSON.parse(localStorage.getItem('paso-a-calculo:v1'));return d.profiles.find(p=>p.id===d.active);});
+  assert.equal(profile.attempts.length,12);
+  assert.equal(profile.attempts[1].correct,false);
+  assert.equal(profile.attempts[1].solved,true);
+  assert.equal(profile.quizState,null);
+  await go('ejercicios/posicional','Comprueba');
+  await page.locator('[data-action=show-solution]').click();
+  await page.locator('[data-action=next-question]').click();
+  for(let i=0;i<7;i++) {
+    await page.locator('[data-action=show-solution]').click();
+    await page.locator('[data-action=next-question]').click();
+  }
+  await page.locator('#answer').fill('1,1,1');
+  await page.locator('#answer-form button[type=submit]').click();
+  assert.ok((await page.locator('#quiz-feedback').innerText()).includes('una sola vez'));
+  await go('diagnostico','Tu punto');
+  for(let i=0;i<16;i++){
+    await page.locator('[data-action=skip]').click();
+    await page.locator('[data-action=next-question]').click();
+  }
+  await go('ruta','Tu ruta');
+  assert.ok((await page.locator('main').innerText()).includes('recuperación aritmética'));
+  await go('progreso','Mira todo');
+  const downloadPromise=page.waitForEvent('download');
+  await page.locator('[data-action=export]').click();
+  const download=await downloadPromise;
+  await download.saveAs(path.join(artifacts,'paso-a-calculo-progreso-test.json'));
+  const beforeImport=await page.evaluate(()=>JSON.parse(localStorage.getItem('paso-a-calculo:v1')).profiles.length);
+  await page.locator('#import-file').setInputFiles(path.join(artifacts,'paso-a-calculo-progreso-test.json'));
+  await page.waitForFunction(count=>JSON.parse(localStorage.getItem('paso-a-calculo:v1')).profiles.length===count+1,beforeImport);
+  await page.locator('[data-action=profiles]').click();
+  await page.locator('#nickname').fill('Amiga <script>');
+  await page.locator('#profile-form button').click();
+  assert.equal(await page.locator('.profile-name').innerText(),'Amiga <script>');
+  assert.equal(await page.evaluate(()=>{const d=JSON.parse(localStorage.getItem('paso-a-calculo:v1'));return d.profiles.find(p=>p.id===d.active).attempts.length;}),0);
+  for(const width of [390,320]) {
+    await page.setViewportSize({width,height:844});
+    for(const [route,title] of [['inicio','¡Hola'],['lecciones','Una base fuerte'],['progreso','Mira todo'],
+      ['talleres','Talleres'],['taller/aritmetica','Taller de'],['evaluacion/funciones','Evaluación'],
+      ['ejercicios/posicional','Comprueba'],['laboratorios','Laboratorios'],
+      ...['signos','operar-fracciones','rectas'].map(id=>[`leccion/${id}`,getLesson(id).title])]) {
+      await go(route,title);await noOverflow(`${width}:${route}`);
+    }
+    await page.screenshot({path:path.join(artifacts,`rectas-${width}.png`),fullPage:true});
+    await page.locator('[data-action=menu]').click();
+    await page.locator('.nav-item[href="#/talleres"]').click();
+    await page.waitForFunction(()=>document.querySelector('main h1')?.textContent.includes('Talleres'));
+    assert.equal(await page.locator('#sidebar').evaluate(el=>el.classList.contains('open')),false);
+  }
+  assert.deepEqual(failures,[]);
+  console.log(`PASS browser: ${lessons.length} lesson routes, 3 reference lessons, ${labIds.length} interactive labs, keyboard, mixed answers, progressive hints, reload, mastery, diagnostic, export/import, profiles, mobile 390/320, and subdirectory hosting.`);
+  console.log(`Artifacts: ${artifacts}`);
+} finally {await browser.close();await new Promise(resolve=>server.close(resolve));}

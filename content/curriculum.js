@@ -1,4 +1,7 @@
+import { enrichLesson, additionalLessons, units } from './course-units.js';
+import { applyReference } from './reference-lessons.js';
 export const modules = [
+  { id: 'fundamentos', title: 'Volver a las bases', short: 'Fundamentos · opcional', description: 'Valor posicional, operaciones y cálculo con sentido.', symbol: '10', tint: '#edf0df', tone: '#75844f', level: 'MÓDULO 0 · RECUPERACIÓN OPCIONAL', optional: true },
   { id: 'aritmetica', title: 'Amistad con los números', short: 'Aritmética', description: 'Signos, operaciones y el orden que les da sentido.', symbol: '±', tint: '#edf0df', tone: '#75844f', level: 'EL PUNTO DE PARTIDA' },
   { id: 'fracciones', title: 'Partes de un todo', short: 'Fracciones y porcentajes', description: 'Fracciones, decimales y porcentajes sin enredos.', symbol: '½', tint: '#f7e9df', tone: '#bd8b68', level: 'CONSTRUYE TUS BASES' },
   { id: 'potencias', title: 'Pequeños grandes números', short: 'Potencias y raíces', description: 'Entiende exponentes, raíces y sus propiedades.', symbol: 'x²', tint: '#eee7f6', tone: '#9a81b5', level: 'CONSTRUYE TUS BASES' },
@@ -15,7 +18,7 @@ const q = (prompt, answer, hint, explanation) => ({ prompt, answer, hint, explan
 const lesson = (id, module, title, minutes, goal, concepts, expression, steps, mistake, questions) =>
   ({ id, module, title, minutes, goal, concepts, example: { expression, steps }, mistake, questions });
 
-export const lessons = [
+const legacyLessons = [
   lesson('signos', 'aritmetica', 'Números negativos, sin miedo', 12,
     'Interpretar números con signo y operar con ellos.',
     ['Un número negativo indica una posición por debajo de cero. En la recta numérica, −5 está a la izquierda de −2: por eso −5 < −2.',
@@ -258,8 +261,10 @@ export const lessons = [
      q('Para f(x) = x², ¿cuál es la tasa de cambio media entre x = 1 y x = 3?', 4, 'Usa [f(3) − f(1)]/(3 − 1).', '(9 − 1)/2 = 4. No es la derivada en todos los puntos del intervalo.')]),
 ];
 
+export const lessons = [...legacyLessons, ...additionalLessons(legacyLessons.map(l => l.id))]
+  .sort((a, b) => units.findIndex(u => u.id === a.id) - units.findIndex(u => u.id === b.id))
+  .map(enrichLesson).map(applyReference);
 export const getModule = id => modules.find(item => item.id === id);
 export const getLesson = id => lessons.find(item => item.id === id);
 export const moduleLessons = id => lessons.filter(item => item.module === id);
-export const curriculumQuestions = () => lessons.flatMap(l => l.questions.map((question, i) =>
-  ({ ...question, id: `${l.id}-${i}`, lessonId: l.id, moduleId: l.module })));
+export const curriculumQuestions = () => lessons.flatMap(l => l.questions);
