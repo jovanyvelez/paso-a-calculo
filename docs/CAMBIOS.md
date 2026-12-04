@@ -1,6 +1,21 @@
 # Registro de cambios · entrega pedagógica 2026-12-03
 
-## Segunda fase · revisión por módulos
+## Segunda fase · cierre de las 23 lecciones pendientes
+
+- Revisión editorial individual de las 23 lecciones restantes: fracciones,
+  ecuaciones, seis funciones, trigonometría y cálculo. Las 45 lecciones tienen
+  desarrollo interno propio.
+- Objetivos específicos y doce tareas por lección, con interpretación,
+  comparación, razonamiento inverso, error y transferencia.
+- Tareas de desarrollo en papel con pasos desplegables y criterios de
+  autocomprobación en las 45 lecciones.
+- Ruta esencial ampliada con exponentes racionales, ecuaciones con fracciones,
+  cuadráticas y composición.
+- KaTeX 0.19.1 local en cuatro expresiones piloto, con fallback legible y licencia.
+- Documentación de cierre y protocolo de validación con estudiantes.
+- Pruebas ampliadas. No se ha ejecutado validación con estudiantes.
+
+## Segunda fase · primera entrega
 
 - Reescritura individual de 19 lecciones: recuperación, aritmética,
   potencias/radicales, álgebra y tres temas prioritarios de funciones.

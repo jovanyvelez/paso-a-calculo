@@ -34,13 +34,14 @@ recursos son relativos y las rutas usan `#`, sin configuración de reescritura.
 - Ruta esencial de vacaciones y cobertura explícita de los objetivos revisados.
 - Perfiles locales, reanudación del cuestionario, exportación/importación,
   impresión y adaptación móvil.
+- Tema claro, oscuro o automático según el sistema, con preferencia guardada.
 
-**Estado: segunda fase incremental, no curso integral terminado.**
-Se reescribieron individualmente 19 de las 42 lecciones pendientes, con cuatro
-ejemplos distintos, doce tareas variadas y objetivos vinculados a sus evidencias.
-Se conservan las tres referencias previas; quedan 23 revisiones individuales.
-La ruta esencial distingue prioridad de contenidos complementarios. No se ha
-validado con estudiantes ni revisado externamente por un docente.
+**Estado: revisión editorial interna completa; validación educativa pendiente.**
+Las 45 lecciones tienen objetivos, cuatro ejemplos propios, doce tareas variadas,
+tarea de desarrollo en papel y criterios de autocomprobación. Se conservan las
+tres referencias previas. La ruta esencial distingue prioridad de contenidos
+complementarios. **No se ha validado con estudiantes ni revisado externamente
+por un docente.** El protocolo está preparado, no ejecutado.
 
 ## Organización
 
@@ -102,6 +103,9 @@ Los artefactos de prueba van a `test-results/`, excluido de Git.
 - [Cambios](docs/CAMBIOS.md)
 - [Pruebas ejecutadas y límites](docs/PRUEBAS.md)
 - [Seguimiento y próximos pasos](docs/SEGUIMIENTO.md)
-- [Segunda fase y alcance real](docs/FASE-2.md)
-- [Pendientes por lección](docs/REVISION-POR-LECCION.md)
-- [Evaluación de KaTeX local](docs/KATEX.md)
+- [Cierre de la revisión editorial](docs/REVISION-COMPLETA.md)
+- [Segunda fase, primera entrega](docs/FASE-2.md)
+- [Estado por lección](docs/REVISION-POR-LECCION.md)
+- [KaTeX local implementado](docs/KATEX.md)
+- [Protocolo con estudiantes](docs/VALIDACION-PEDAGOGICA.md)
+- [Tema claro, oscuro y del sistema](docs/TEMA-OSCURO.md)

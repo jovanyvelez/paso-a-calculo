@@ -1,6 +1,7 @@
 import { icon } from './icons.js';
 import { escapeHTML } from './ui.js';
 import { getProfile, isPersistent } from '../services/storage.js';
+import { getThemePreference, getResolvedTheme } from '../services/theme.js';
 const links = [
   ['inicio', 'home', 'Mi espacio'], ['ruta', 'route', 'Mi ruta de estudio'],
   ['lecciones', 'book', 'Todas las lecciones'], ['talleres', 'layers', 'Talleres'],
@@ -23,7 +24,11 @@ export function shell(route) {
   <div class="workspace"><header class="topbar">
     <button class="icon-btn mobile-menu" data-action="menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="sidebar">${icon('menu')}</button>
     <div class="breadcrumb">Mi aprendizaje <span style="margin:0 10px;color:#aab0a1">/</span><span>${label}</span></div>
-    <div class="topbar-right"><span class="date-label">${date}</span><span class="pill"><span class="status-dot"></span>${isPersistent() ? 'Guardado en este navegador' : 'Modo temporal: exporta tu avance'}</span></div>
+    <div class="topbar-right"><span class="date-label">${date}</span><span class="pill"><span class="status-dot"></span>${isPersistent() ? 'Guardado en este navegador' : 'Modo temporal: exporta tu avance'}</span>
+      <div class="theme-control"><button class="theme-toggle icon-btn" data-action="theme-menu" aria-label="Cambiar tema de color" aria-haspopup="true" aria-expanded="false" title="Tema: ${getThemePreference()==='system'?'sistema':getThemePreference()==='dark'?'oscuro':'claro'}">${icon(getResolvedTheme()==='dark'?'moon':'sun',18)}</button><div class="theme-menu" role="group" aria-label="Tema de color" hidden>
+        ${[['system','Sistema'],['light','Claro'],['dark','Oscuro']].map(([id,label])=>`<button class="theme-choice ${getThemePreference()===id?'selected':''}" data-theme-choice="${id}" data-action="set-theme" aria-pressed="${getThemePreference()===id}">${icon(id==='dark'?'moon':id==='light'?'sun':'settings',16)} ${label}</button>`).join('')}
+      </div></div>
+    </div>
   </header><main id="main" tabindex="-1"></main></div>`;
 }
 export const footer = `<footer class="footer"><span>Hecho para aprender con calma, curiosidad y confianza.</span><span>Un paso a la vez. Siempre hacia adelante. ↗</span></footer>`;

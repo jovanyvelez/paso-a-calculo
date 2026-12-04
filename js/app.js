@@ -14,6 +14,7 @@ import { lessons } from '../content/curriculum.js';
 import { startQuiz, quizView, clearQuiz, submitAnswer, quizAction, retryQuiz, rememberInput } from './views/quiz.js';
 import { getProfile, getProfiles, createProfile, switchProfile, updateProfile, exportData, importData, isPersistent } from './services/storage.js';
 import { markRead } from './services/progress.js';
+import { applyTheme, setTheme, getThemePreference, refreshSystemTheme } from './services/theme.js';
 const app = document.getElementById('app');
 const dialog = document.getElementById('profile-dialog');
 let lastRoute = '';
@@ -68,6 +69,22 @@ document.addEventListener('click', event => {
     const menu = document.querySelector('.mobile-menu');
     menu.setAttribute('aria-expanded', 'false');
     menu.focus();
+  }
+  if (action === 'theme-menu') {
+    const menu=el.nextElementSibling;
+    const open=menu.hasAttribute('hidden');
+    menu.toggleAttribute('hidden',!open);
+    el.setAttribute('aria-expanded',String(open));
+    if(open)menu.querySelector('[aria-pressed="true"]')?.focus();
+  }
+  if (action === 'set-theme' && setTheme(el.dataset.themeChoice)) {
+    const control=document.querySelector('.theme-control');
+    control.querySelector('.theme-menu').hidden=true;
+    control.querySelector('.theme-toggle').setAttribute('aria-expanded','false');
+    applyTheme();
+    control.querySelector('.theme-toggle').innerHTML=icon(getThemePreference()==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'moon':'sun'):getThemePreference()==='dark'?'moon':'sun',18);
+    control.querySelector('.theme-toggle').focus();
+    announce(`Tema ${el.textContent.trim().toLowerCase()} activado.`);
   }
   if (action === 'profiles') profiles();
   if (action === 'close-dialog') dialog.close();
@@ -144,6 +161,9 @@ document.addEventListener('change', async event => {
     document.getElementById('main').prepend(notice);
   }
 });
+matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{
+  if(getThemePreference()==='system')refreshSystemTheme();
+});
 window.addEventListener('pagehide',()=>{
   const form=document.getElementById('answer-form');
   if(form)rememberInput(new FormData(form).get('answer')||'');
@@ -157,10 +177,18 @@ window.addEventListener('afterprint',()=>{
   printDetails.forEach(detail=>{detail.open=false;});
   printDetails=[];
 });
+document.addEventListener('click', event => {
+  if (!event.target.closest('.theme-control')) {
+    const menu=document.querySelector('.theme-menu');
+    if(menu&&!menu.hidden){menu.hidden=true;document.querySelector('.theme-toggle')?.setAttribute('aria-expanded','false');}
+  }
+});
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
     document.getElementById('sidebar')?.classList.remove('open');
     document.querySelector('.mobile-menu')?.setAttribute('aria-expanded', 'false');
+    const menu=document.querySelector('.theme-menu');
+    if(menu&&!menu.hidden){menu.hidden=true;document.querySelector('.theme-toggle')?.setAttribute('aria-expanded','false');}
   }
 });
 window.addEventListener('hashchange', () => {

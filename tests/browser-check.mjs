@@ -38,6 +38,29 @@ try {
   const noOverflow=async(label)=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,label);
   await go('inicio','¡Hola');
   await page.screenshot({path:path.join(artifacts,'inicio.png'),fullPage:true});
+  // Theme preference is independent from the student profile and survives reload.
+  await page.locator('[data-action=theme-menu]').click();
+  assert.equal(await page.locator('.theme-menu').isVisible(),true);
+  await page.locator('[data-theme-choice=dark]').click();
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'dark');
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(19, 28, 23)');
+  await page.reload();await page.waitForFunction(()=>document.querySelector('main h1'));
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'dark');
+  await page.locator('[data-action=theme-menu]').click();
+  assert.equal(await page.locator('.theme-menu').isVisible(),true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.theme-menu').isVisible(),false);
+  await page.locator('[data-action=theme-menu]').click();
+  await page.locator('[data-theme-choice=system]').click();
+  await page.emulateMedia({colorScheme:'dark'});
+  await page.reload();await page.waitForFunction(()=>document.querySelector('main h1'));
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'dark');
+  await page.emulateMedia({colorScheme:'light'});
+  await page.reload();await page.waitForFunction(()=>document.querySelector('main h1'));
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'light');
+  await page.locator('[data-action=theme-menu]').click();
+  await page.locator('[data-theme-choice=light]').click();
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'light');
   for(const lesson of lessons) {
     await go(`leccion/${lesson.id}`,lesson.title);
     assert.ok(await page.locator('main').getByText('Comprueba lo aprendido',{exact:true}).count());
@@ -84,6 +107,11 @@ try {
     assert.notEqual(await page.locator('.lab-math').innerText(),before);
     await page.screenshot({path:path.join(artifacts,`${id}-desktop.png`),fullPage:true});
   }
+  for(const id of ['fracciones-complejas','ecuaciones-fracciones','indeterminaciones','derivadas']){
+    await go(`leccion/${id}`,getLesson(id).title);
+    assert.equal(await page.locator('.math-rendered .katex').count(),1,`local KaTeX: ${id}`);
+    assert.equal(await page.locator('.math-fallback').count(),0,`KaTeX fallback used: ${id}`);
+  }
   await go('laboratorios','Laboratorios');
   assert.equal(await page.locator('[data-lab]').count(),labIds.length);
   for(const id of labIds) {
@@ -126,15 +154,12 @@ try {
   assert.equal(profile.attempts[1].solved,true);
   assert.equal(profile.quizState,null);
   await go('ejercicios/intervalos','Comprueba');
-  await page.locator('[data-action=show-solution]').click();
-  await page.locator('[data-action=next-question]').click();
-  for(let i=0;i<7;i++) {
+  for(let i=0;i<12;i++) {
     await page.locator('[data-action=show-solution]').click();
     await page.locator('[data-action=next-question]').click();
   }
-  await page.locator('#answer').fill('1,1,1');
-  await page.locator('#answer-form button[type=submit]').click();
-  assert.ok((await page.locator('#quiz-feedback').innerText()).includes('una sola vez'));
+  assert.ok((await page.locator('main').innerText()).includes('En práctica'));
+  // A revealing solution is accompanied evidence, never autonomous mastery.
   await go('diagnostico','Tu punto');
   for(let i=0;i<16;i++){
     await page.locator('[data-action=skip]').click();

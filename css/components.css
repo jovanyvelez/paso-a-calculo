@@ -242,6 +242,13 @@ dialog::backdrop { background: #173b3066; backdrop-filter: blur(3px); }
 .progress-lessons { display:grid; gap:12px; margin-top:16px; }
 .progress-lessons a { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); padding:10px 0; font-size:14px; }
 .progress-lessons a:hover { text-decoration:underline; }
+.math-error { font-family:Georgia,serif; white-space:pre-wrap; overflow-wrap:anywhere; }
+.math-rendered { margin:16px 0; padding:16px 18px; background:#fbfcf8; border:1px solid var(--line); border-radius:12px; overflow-x:auto; }
+.math-rendered .katex { font-size:1.28em; }
+.math-fallback { font-family:Georgia,serif; font-size:1.15em; overflow-wrap:anywhere; }
+.paper-lines { min-height:92px; margin:18px 0; background:repeating-linear-gradient(to bottom,transparent 0,transparent 28px,#dfe5d8 29px,transparent 30px); border:1px solid var(--line); border-radius:10px; }
+.paper-checks { padding-left:22px; }
+.paper-checks li { margin:8px 0; }
 .coverage-list { margin:12px 0; padding-left:20px; }
 .coverage-list li { margin:12px 0; font-size:13px; line-height:1.6; }
 .coverage-list strong { font-size:12px; }

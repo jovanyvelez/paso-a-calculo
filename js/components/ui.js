@@ -2,6 +2,18 @@ import { icon } from './icons.js';
 import { moduleLessons } from '../../content/curriculum.js';
 import { moduleProgress, workshopSummary } from '../services/progress.js';
 export const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+// Teacher-authored TeX only. User content never passes through this renderer.
+export function mathHTML(tex) {
+  const source=String(tex);
+  if(globalThis.katex?.renderToString){
+    try {
+      return globalThis.katex.renderToString(source,{throwOnError:false,displayMode:false,output:'htmlAndMathml',strict:'warn'});
+    } catch { /* Fall through to readable source. */ }
+  }
+  return `<code class="math-fallback">${escapeHTML(source)}</code>`;
+}
+export const mathExpression = (tex,label='Expresión matemática') =>
+  `<div class="math-rendered" role="math" aria-label="${escapeHTML(label)}">${mathHTML(tex)}</div>`;
 export const progressBar = (value, label = 'Lecciones dominadas') => `<div class="progress-track" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}"><div class="progress-fill" style="--progress:${value}%"></div></div>`;
 export function moduleCard(module, index) {
   const progress = moduleProgress(module.id);

@@ -133,7 +133,7 @@ test('reference lessons have four authored examples and independently checked nu
 test('typed validation rejects invalid choices and repeated ordering steps',()=>{
   const choice=lessons[0].questions.find(q=>q.type==='choice');
   assert.equal(validateQuestion('unlisted',choice).valid,false);
-  const order=lessons.flatMap(l=>l.questions).find(q=>q.type==='order');
+  const order={type:'order',items:[{id:'1'},{id:'2'},{id:'3'}],answer:'2,3,1'};
   assert.equal(validateQuestion('1,1,2',order).valid,false);
   assert.equal(validateQuestion('2,3,1',order).correct,true);
 });

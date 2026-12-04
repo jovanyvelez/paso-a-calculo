@@ -7,10 +7,23 @@
     <meta name="description" content="Un espacio tranquilo para fortalecer tus matemáticas y prepararte para cálculo, paso a paso." />
     <title>Paso a Cálculo · A tu ritmo</title>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./assets/vendor/katex/dist/katex.min.css" />
+    <script defer src="./assets/vendor/katex/dist/katex.min.js"></script>
     <link rel="stylesheet" href="./css/variables.css" />
     <link rel="stylesheet" href="./css/base.css" />
     <link rel="stylesheet" href="./css/layout.css" />
     <link rel="stylesheet" href="./css/components.css" />
+    <link rel="stylesheet" href="./css/dark.css" />
+    <script>
+      // Apply a saved theme before CSS paints, avoiding a light flash.
+      try {
+        const saved = localStorage.getItem('paso-a-calculo:theme');
+        const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = saved === 'dark' || (saved !== 'light' && dark) ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      } catch { /* Default light theme. */ }
+    </script>
     <script type="module" src="./js/app.js"></script>
   </head>
   <body>

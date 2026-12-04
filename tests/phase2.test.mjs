@@ -7,8 +7,8 @@ import { retrievalQuestions } from '../js/learning/exercise-engine.js';
 import { essentialIds, essentialStages, recoveryIds, priorityOf } from '../content/study-paths.js';
 import { validateQuestion } from '../js/learning/answer-validator.js';
 
-test('19 revised lessons have individually authored examples and objective-aligned cognitive diversity',()=>{
-  assert.equal(Object.keys(revisedLessons).length,19);
+test('42 revised lessons have individually authored examples and objective-aligned cognitive diversity',()=>{
+  assert.equal(Object.keys(revisedLessons).length,42);
   for(const id of Object.keys(revisedLessons)){
     const l=getLesson(id);
     assert.equal(l.editorialStatus,'phase2-reviewed');
@@ -31,6 +31,13 @@ test('19 revised lessons have individually authored examples and objective-align
       assert.equal(validateQuestion(String(q.answer),q).correct,true);
     }
   }
+});
+test('all 45 lessons expose paper tasks and all 504 revised questions are objective-aligned',()=>{
+  assert.equal(lessons.length,45);
+  assert.equal(lessons.filter(l=>l.editorialStatus).length,45);
+  assert.equal(lessons.reduce((n,l)=>n+l.questions.length,0),540);
+  assert.ok(lessons.every(l=>l.objectiveIds.length===4&&l.paper?.checks.length===3));
+  assert.equal(lessons.filter(l=>l.examples.some(e=>e.tex)).length,4);
 });
 test('independent numeric fixtures cover every numeric question in the revised modules',()=>{
   // Key = question index; each value was checked against the stated problem,
@@ -55,6 +62,29 @@ test('independent numeric fixtures cover every numeric question in the revised m
     dominio:{0:-4,2:3,5:2,7:4,10:3},
     composicion:{1:10,4:1,5:4,9:85},
     logaritmos:{0:3,1:-3,3:5,4:3,6:7,8:4,11:-2},
+    'fracciones-base':{1:2,3:15,6:2/3,8:28,9:3,10:15},
+    'comparar-fracciones':{1:1.5,4:1/12,6:.875,9:7},
+    'fracciones-complejas':{1:2/3,3:4/3,4:.5,8:.5,9:1.5,10:.5},
+    porcentajes:{0:30,2:60,3:100,5:192,6:80,7:20,9:99},
+    lineales:{1:4,3:8,4:-2,9:6,10:5},
+    'ecuaciones-fracciones':{1:10,3:6,4:7,6:-3,7:-1,9:24,10:21},
+    cuadraticas:{1:2,3:3,5:-5,6:0,9:7,11:4},
+    despejes:{0:6,3:3,4:-2,9:4,11:40},
+    intervalos:{2:4,5:4,10:4},
+    coordenadas:{1:20,3:4,4:5,6:12,8:5},
+    funcion:{2:2,4:14,6:3,10:2},
+    transformaciones:{0:4,3:5,6:12,9:2,10:3},
+    tramos:{0:-2,1:1,4:4,6:2,9:5},
+    inversas:{0:4,2:4,4:3,8:-3,10:10},
+    exponenciales:{1:3,3:1,4:7,6:8,9:3,10:5},
+    triangulos:{2:17,3:15,4:12,6:5/13,8:.75,9:9},
+    radianes:{0:2,3:.5,4:60,6:-1,7:1,10:3},
+    identidades:{1:.64,3:.8,4:-.8,6:.5,7:1,10:.75},
+    'graficas-trig':{0:1,2:-1,3:3,4:1,9:12,10:1},
+    limites:{1:5,3:10,4:1.5,10:26},
+    laterales:{1:3,2:5,4:6,7:9,10:0},
+    indeterminaciones:{1:1,2:0,3:6,6:1/6,10:8},
+    derivadas:{0:6,3:4.1,6:10,7:25,11:6},
   };
   for(const [id,answers]of Object.entries(fixtures)){
     const l=getLesson(id);
@@ -75,6 +105,12 @@ test('critical conceptual restrictions and exceptions are explicit',()=>{
     const text=JSON.stringify(l);
     for(const term of terms)assert.ok(text.includes(term),`${id} missing ${term}`);
   }
+  const trig=getLesson('identidades');
+  assert.ok(trig.examples.some(e=>e.steps.join(' ').includes('segundo cuadrante')));
+  const calc=getLesson('derivadas');
+  assert.ok(calc.examples.some(e=>e.expression.includes('f(3)')));
+  assert.ok(lessons.every(l=>l.paper?.prompt&&l.paper.steps.length&&l.paper.checks.length));
+  assert.equal(lessons.filter(l=>l.examples.some(e=>e.tex)).length,4);
 });
 test('easy arithmetic can require conceptual reasoning; arithmetic load is a separate annotation',()=>{
   const difficult=getLesson('conjugadas').questions[9];

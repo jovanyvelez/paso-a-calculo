@@ -1,46 +1,54 @@
-# Evaluación de KaTeX local
+# KaTeX local · estado implementado
 
-Fecha: 2026-12-03. Se consultó la documentación oficial de instalación en navegador:
-https://katex.org/docs/browser.html (documentación de v0.19.1).
+Fecha: 2026-12-03. Se instaló **KaTeX 0.19.1** desde el paquete oficial de npm
+en `assets/vendor/katex/dist/`, no desde un CDN en tiempo de ejecución.
 
-## Decisión de esta entrega
+## Archivos incorporados
 
-**No se incorpora todavía.** La prioridad fue desarrollar contenido y alinear la
-evidencia, no cambiar tecnología. Esto es una decisión evaluada, no una afirmación
-de que KaTeX sea inadecuado o incompatible con GitHub Pages.
+- `katex.min.js` y `katex.min.css` de la distribución oficial.
+- `fonts/` junto al CSS, con las rutas relativas que espera la hoja.
+- Licencia MIT en `assets/vendor/katex/LICENSE`.
+- Tamaño aproximado de `dist/` tras retirar archivos no usados: 1,5 MB,
+  incluida la carpeta de fuentes de 1,2 MB.
 
-## Beneficios concretos
+La página carga localmente la hoja y el script. Si el navegador no expone
+`katex` o el render lanza un error, la interfaz muestra el TeX escapado en
+`code.math-fallback`; nunca inyecta el texto del estudiante.
 
-- Fracciones verticales, raíces con alcance visible, exponentes compuestos,
-  sistemas e intervalos más legibles.
-- Salida HTML y MathML; posibilidad de controlar la accesibilidad sin depender
-  solo de símbolos Unicode.
-- Distribución local compatible con servidor estático y subcarpetas.
-- No necesita backend, API de pago ni compilación si se copian los archivos
-  precompilados de una versión fija.
+## Piloto real
 
-## Costos que no se deben esconder
+Se renderizan cuatro expresiones donde la notación lineal era ambigua:
 
-El contenido actual mezcla lenguaje y símbolos en cadenas de texto sin
-delimitadores TeX. Sustituir automáticamente barras y exponentes podría cambiar
-el significado, especialmente en fracciones algebraicas y radicales. Antes de
-integrar hay que distinguir formalmente “texto” y “expresión matemática”.
+1. La fracción compleja de `fracciones-complejas`.
+2. La eliminación de denominadores en `ecuaciones-fracciones`.
+3. El límite con conjugada de `indeterminaciones`.
+4. El cociente incremental de `derivadas`.
 
-Una copia local requiere JavaScript, CSS, fuentes y licencia. La documentación
-advierte que `fonts/` debe conservar su posición relativa al CSS. Agregar solo un
-script o depender de un CDN no cumpliría el objetivo local. No se han medido
-pesos descargados ni rendimiento, pues **no se descargó ni instaló KaTeX**.
+Las expresiones TeX son campos autorados en el contenido (`example.tex`). No se
+convierten automáticamente todos los símbolos del texto: una conversión masiva
+podría alterar fracciones algebraicas, radicales y notación verbal.
 
-## Criterio para un piloto posterior
+## Comprobaciones ejecutadas
 
-1. Elegir tres ejemplos con necesidad real: fracción compleja, raíz con
-   radicando compuesto y cociente incremental.
-2. Añadir a su esquema un campo TeX explícito y una alternativa de texto
-   revisada, sin intentar convertir todo el lenguaje natural.
-3. Fijar versión y licencia; alojar archivos y fuentes con rutas relativas.
-4. Renderizar solo expresiones autoradas, con funciones de confianza desactivadas,
-   manejo de errores y texto legible si falla el renderizado.
-5. Comprobar MathML/lector de pantalla, copiado, impresión, carga sin CDN y
-   desbordamiento en 320 px antes de extenderlo.
+- La prueba de navegador bajo `/curso/` carga los archivos locales y confirma
+  que las cuatro lecciones muestran `.katex` y no el fallback.
+- Las rutas y fuentes responden por HTTP estático.
+- El HTML de KaTeX se genera solo para contenido de confianza.
+- `git diff --check` y la sintaxis de todos los módulos JS pasan.
 
-No se declara ese piloto implementado o probado en esta fase.
+## Límites
+
+- No se ha auditado la lectura con VoiceOver, NVDA ni TalkBack.
+- No se ha probado Safari ni Firefox.
+- No se ha medido el coste de carga en una conexión lenta ni comparado con no
+  usar KaTeX.
+- No se ha implementado un editor TeX ni validación simbólica.
+- El tamaño de las fuentes se sirve localmente; el alojamiento estático debe
+  incluirlas.
+- No se ha ejecutado una revisión tipográfica de todas las expresiones del sitio.
+
+## Criterio para ampliar
+
+Ampliar el piloto solo cuando una expresión lineal sea realmente ambigua y haya
+una alternativa textual comprensible. Mantener la versión fija, la licencia y
+la comprobación de accesibilidad antes de convertirlo en norma general.

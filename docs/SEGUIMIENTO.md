@@ -2,27 +2,28 @@
 
 Última actualización: 2026-12-03.
 
-## Actualización: segunda fase
+## Actualización: cierre editorial de la segunda fase
 
-Esta es la información vigente: **19 de las 42 lecciones pendientes fueron
-reescritas y revisadas individualmente**; quedan 23. Se mantienen las tres
-referencias previas. Recuperación, aritmética, potencias y álgebra cuentan con
-desarrollo individual en todas sus lecciones; funciones tiene una revisión parcial.
-No se considera terminada la fase pedagógica global.
+Información vigente: **las 45 lecciones tienen revisión editorial interna**. Las
+tres referencias se conservan; 19 fueron revisadas en la primera entrega y las
+23 restantes en esta. No se añadieron lecciones: siguen siendo 45.
 
-Leer primero `FASE-2.md`, `REVISION-POR-LECCION.md` y `KATEX.md`.
-Hay ruta esencial de 25 lecciones y recuperación condicional; el dominio de
-lecciones revisadas exige además dos evidencias por objetivo. Los ids `p2`
-separan esa evidencia del banco anterior sin borrar el historial.
+Cada lección tiene cuatro objetivos, cuatro ejemplos propios, doce tareas, una
+tarea de papel con desarrollo desplegable y criterios de autocomprobación. La
+ruta esencial incluye exponentes racionales, ecuaciones con fracciones,
+cuadráticas y composición. KaTeX 0.19.1 está instalado localmente en cuatro
+expresiones piloto. La documentación detallada está en `REVISION-COMPLETA.md`.
 
-La tabla y el plan siguientes registran **el estado histórico de la primera
-entrega**; para continuar, prevalecen los pendientes específicos de
-`REVISION-POR-LECCION.md`.
+Estado de validación: **31 pruebas unitarias aprobadas** y recorrido de navegador
+con **504 respuestas de los 42 bancos revisados**, 45 rutas, 23 laboratorios,
+persistencia, perfiles y vistas móviles. Esto demuestra funcionamiento técnico,
+no aprendizaje.
 
-Validación vigente: 30 pruebas unitarias aprobadas y recorrido de navegador
-con 228 respuestas, cobertura de objetivos, las 45 rutas, 23 laboratorios,
-persistencia, perfiles y vistas móviles de las 19 lecciones revisadas.
-Consulta `PRUEBAS.md` para las comprobaciones y sus límites.
+**No se ha ejecutado el protocolo con estudiantes.** Antes de afirmar eficacia
+pedagógica hay que aplicar `VALIDACION-PEDAGOGICA.md`, revisar tareas nuevas con
+un docente y comprobar accesibilidad con usuarios reales.
+
+La tabla y el plan siguientes conservan el registro histórico de fases previas.
 
 ## Objetivo y principio de continuidad
 

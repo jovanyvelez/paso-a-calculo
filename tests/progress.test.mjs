@@ -53,7 +53,9 @@ test('profiles isolate data; reading is not mastery; imports preserve old and ne
   storage.switchProfile(first);assert.ok(storage.getProfile().read.includes('signos'));
   const count=storage.getProfiles().length;
   storage.importData(JSON.stringify({version:1,profiles:[{name:'Anterior',read:['signos'],mastered:['signos'],
-    attempts:[...initial()],activity:{'2026-12-01':2},workshops:[],unknown:'ignored'}]}));
+    attempts:getLesson('signos').questions.map(q=>({version:2,questionId:q.id,lessonId:'signos',
+      category:q.category,correct:true,date:'2026-12-01T10:00:00Z',mode:'ejercicios'})),
+    activity:{'2026-12-01':2},workshops:[],unknown:'ignored'}]}));
   assert.equal(storage.getProfiles().length,count+1);
   assert.deepEqual(storage.getProfile().mastered,['signos']);
   assert.equal(storage.getProfile().unknown,undefined);
