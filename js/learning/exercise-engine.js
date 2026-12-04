@@ -41,6 +41,8 @@ export function practiceQuestions(id) {
 export function retrievalQuestions(id) {
   const l=getLesson(id);
   if(!l) return [];
+  if(l.objectiveIds) return l.objectiveIds.map(objectiveId=>
+    shuffle(l.questions.filter(q=>q.objectiveIds?.includes(objectiveId)))[0]).filter(Boolean);
   return [shuffle(l.questions.filter(q=>q.category==='concepto'))[0],
     shuffle(l.questions.filter(q=>q.category==='razonamiento'))[0],
     ...shuffle(l.questions.filter(q=>['procedimiento','aplicacion'].includes(q.category))).slice(0,2)].filter(Boolean);

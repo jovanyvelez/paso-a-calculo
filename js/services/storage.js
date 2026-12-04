@@ -2,7 +2,7 @@ const KEY = 'paso-a-calculo:v1';
 const newProfile = name => ({
   id: globalThis.crypto?.randomUUID?.() || `p-${Date.now()}-${Math.random().toString(36).slice(2)}`,
   name, createdAt: new Date().toISOString(), read: [], mastered: [],
-  attempts: [], workshops: [], quizState: null, activity: {}, diagnostic: null, goal: 4,
+  attempts: [], workshops: [], quizState: null, activity: {}, diagnostic: null, goal: 4, studyRoute: 'esencial',
 });
 let persistent = true;
 let data;
@@ -65,6 +65,7 @@ export function importData(text) {
     profile.read = p.read.filter(id => typeof id === 'string');
     profile.mastered = p.mastered.filter(id => typeof id === 'string');
     profile.goal = [2, 3, 4, 5, 6, 7].includes(p.goal) ? p.goal : 4;
+    profile.studyRoute = p.studyRoute==='completa'?'completa':'esencial';
     profile.activity = Object.fromEntries(Object.entries(p.activity || {}).filter(([date, n]) =>
       /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(n) && n >= 0));
     profile.attempts = p.attempts.filter(a => a && typeof a.lessonId === 'string' &&

@@ -242,6 +242,9 @@ dialog::backdrop { background: #173b3066; backdrop-filter: blur(3px); }
 .progress-lessons { display:grid; gap:12px; margin-top:16px; }
 .progress-lessons a { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); padding:10px 0; font-size:14px; }
 .progress-lessons a:hover { text-decoration:underline; }
+.coverage-list { margin:12px 0; padding-left:20px; }
+.coverage-list li { margin:12px 0; font-size:13px; line-height:1.6; }
+.coverage-list strong { font-size:12px; }
 @media (min-width:1001px) { .lesson-aside { position:sticky; top:20px; } }
 @media (max-width:720px) {
   .lesson-course > .card { padding:21px; }

@@ -2,6 +2,28 @@
 
 Última actualización: 2026-12-03.
 
+## Actualización: segunda fase
+
+Esta es la información vigente: **19 de las 42 lecciones pendientes fueron
+reescritas y revisadas individualmente**; quedan 23. Se mantienen las tres
+referencias previas. Recuperación, aritmética, potencias y álgebra cuentan con
+desarrollo individual en todas sus lecciones; funciones tiene una revisión parcial.
+No se considera terminada la fase pedagógica global.
+
+Leer primero `FASE-2.md`, `REVISION-POR-LECCION.md` y `KATEX.md`.
+Hay ruta esencial de 25 lecciones y recuperación condicional; el dominio de
+lecciones revisadas exige además dos evidencias por objetivo. Los ids `p2`
+separan esa evidencia del banco anterior sin borrar el historial.
+
+La tabla y el plan siguientes registran **el estado histórico de la primera
+entrega**; para continuar, prevalecen los pendientes específicos de
+`REVISION-POR-LECCION.md`.
+
+Validación vigente: 30 pruebas unitarias aprobadas y recorrido de navegador
+con 228 respuestas, cobertura de objetivos, las 45 rutas, 23 laboratorios,
+persistencia, perfiles y vistas móviles de las 19 lecciones revisadas.
+Consulta `PRUEBAS.md` para las comprobaciones y sus límites.
+
 ## Objetivo y principio de continuidad
 
 Convertir el sitio en curso autónomo sin rehacer su tecnología.

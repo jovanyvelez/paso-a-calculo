@@ -1,5 +1,46 @@
 # Resultados de pruebas
 
+## Segunda fase · resultado vigente
+
+Ejecutadas el 2026-12-03:
+
+- `node --test tests/*.test.mjs`: **30 pruebas aprobadas, ninguna fallida**.
+- `tests/browser-check.mjs` con la instalación externa de Playwright:
+  recorrido aprobado, sin errores JavaScript ni HTTP.
+- `git diff --check` y comprobación sintáctica de todos los módulos JS: sin errores.
+
+Cobertura nueva:
+
+- Contrato editorial de 19 lecciones revisadas, cuatro ejemplos distintos y
+  doce preguntas por cada una, con objetivos y ayudas completas.
+- Fixtures independientes para cada respuesta numérica de esos bancos.
+- Prerrequisitos, restricciones críticas y distinción de carga numérica/habilidad.
+- Dos evidencias por objetivo para autonomía; el banco anterior no suplanta la
+  revisión nueva y sus intentos no se borran.
+- Recuperación que toma una pregunta por objetivo.
+- Ruta esencial sin duplicados, con prerrequisitos anteriores en la secuencia.
+- Importación aditiva de objetivos, evidencia anterior y preferencia de ruta.
+- En navegador: **228 respuestas de los 19 bancos completos**, con resultado
+  esperado de dominio inicial y cobertura 4/4, sin consolidación instantánea.
+- Cambio de ruta esencial/completa y persistencia al recargar.
+- Las 45 rutas de lecciones siguen accesibles; las 19 revisadas se recorrieron
+  también en 390 y 320 px sin desbordamiento horizontal.
+- Los **23 laboratorios** responden a controles de teclado y conservan textos
+  sincronizados y alternativas de SVG.
+- Diagnóstico, pistas, recarga, talleres, perfiles, importación/exportación y
+  publicación simulada bajo `/curso/` mantienen su funcionamiento.
+
+Se inspeccionaron capturas de suma/resta y logaritmos. Las capturas adicionales
+de raíces, dominio y fracciones algebraicas están en `test-results/browser/`.
+No se afirma que todas las capturas hayan pasado inspección visual manual.
+
+Los límites de la primera entrega siguen vigentes: no hay prueba con estudiantes,
+revisión externa, lector de pantalla, Firefox/Safari, impresión física ni
+despliegue a una cuenta real de GitHub Pages. KaTeX se evaluó documentalmente,
+pero **no se instaló ni se probó su renderizado**.
+
+Los apartados siguientes conservan los resultados históricos de la primera fase.
+
 Ejecutadas el 2026-12-03 en Linux, Node 24 y Chromium headless mediante
 Playwright instalado en el entorno. La aplicación no depende de Playwright.
 

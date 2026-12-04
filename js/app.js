@@ -76,6 +76,11 @@ document.addEventListener('click', event => {
     announce('Perfil cambiado. Este es tu propio progreso.');
   }
   if (action === 'filter') { filter = el.dataset.filter; render(); document.querySelector(`[data-filter="${filter}"]`)?.focus(); }
+  if(action==='study-route'&&['esencial','completa'].includes(el.dataset.route)) {
+    updateProfile({studyRoute:el.dataset.route});render();
+    document.querySelector(`[data-route="${el.dataset.route}"]`)?.focus();
+    announce('Ruta guardada. Los demás contenidos siguen disponibles.');
+  }
   if (action === 'read') { markRead(el.dataset.id); render(); document.querySelector('[data-action="read"]')?.focus(); announce('Lección marcada como leída. Ahora puedes practicar.'); }
   if (action === 'print') window.print();
   if (action === 'export') { exportData(); announce('Copia de progreso descargada.'); }

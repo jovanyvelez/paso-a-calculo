@@ -1,5 +1,21 @@
 # Registro de cambios · entrega pedagógica 2026-12-03
 
+## Segunda fase · revisión por módulos
+
+- Reescritura individual de 19 lecciones: recuperación, aritmética,
+  potencias/radicales, álgebra y tres temas prioritarios de funciones.
+- Sustitución de 228 tareas paramétricas, sin inflar el total del banco.
+- Cuatro ejemplos distintos por unidad revisada y explicaciones de algoritmos,
+  propiedades, restricciones y casos excepcionales.
+- Cobertura explícita de objetivos en la evidencia; distinción entre carga
+  aritmética y habilidad cognitiva; recuperación de los cuatro objetivos.
+- Ruta esencial de vacaciones guardada por perfil, sin cerrar otros contenidos.
+- Evaluación documentada de KaTeX local; no instalado por ahora.
+- 23 revisiones pendientes identificadas individualmente. No se declara
+  completado el desarrollo pedagógico de todas las lecciones.
+
+Los apartados siguientes conservan el registro de la primera fase.
+
 ## Añadido
 
 - Módulo 0 opcional y 21 lecciones nuevas; total 45.

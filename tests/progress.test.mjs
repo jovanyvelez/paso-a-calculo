@@ -118,3 +118,21 @@ test('unknown quiz lessons do not throw or borrow unrelated questions',()=>{
   assert.ok(quiz.quizView().includes('No encontramos'));
   quiz.clearQuiz();
 });
+test('phase-2 evidence and vacation preference survive additive import without losing old attempts',()=>{
+  storage.createProfile('Revisión de objetivos');
+  const l=getLesson('posicional');
+  const attempts=l.questions.map(q=>({version:2,questionId:q.id,lessonId:l.id,correct:true,solved:true,
+    category:q.category,type:q.type,date:'2026-12-03T10:00:00Z',mode:'ejercicios',hints:0}));
+  attempts.unshift({version:2,questionId:'posicional:v2:n0',lessonId:l.id,correct:true,
+    category:'procedimiento',date:'2026-12-01T10:00:00Z',mode:'ejercicios'});
+  storage.updateProfile({attempts,studyRoute:'completa'});
+  const before=progress.lessonStatus(l.id);
+  const profile=JSON.parse(JSON.stringify(storage.getProfile()));
+  storage.importData(JSON.stringify({version:1,profiles:[profile]}));
+  const after=progress.lessonStatus(l.id);
+  assert.equal(storage.getProfile().studyRoute,'completa');
+  assert.equal(storage.getProfile().attempts.length,13);
+  assert.equal(after.previousEvidence,1);
+  assert.equal(after.autonomous,true);
+  assert.deepEqual(after.coverage,before.coverage);
+});

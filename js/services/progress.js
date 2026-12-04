@@ -2,6 +2,7 @@ import { getProfile, updateProfile } from './storage.js';
 import { lessons, moduleLessons } from '../../content/curriculum.js';
 import { getWorkshop } from '../../content/workshops.js';
 import { masteryFor } from '../learning/mastery.js';
+import { essentialIds, recoveryIds } from '../../content/study-paths.js';
 
 export function dateKey(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -24,7 +25,11 @@ export function recordAttempt(question, correct, details = {}) {
     hints: details.hints || 0, date: new Date().toISOString() }].slice(-10000) });
   markActivity();
 }
-export const lessonStatus = id => masteryFor(id, getProfile().attempts, getProfile().read.includes(id));
+export const lessonStatus = id => {
+  const lesson=lessons.find(l=>l.id===id);
+  return masteryFor(id,getProfile().attempts,getProfile().read.includes(id),
+    lesson?.evidenceRevision?{questions:lesson.questions,objectiveIds:lesson.objectiveIds}:null);
+};
 export const completePractice = lessonId => lessonStatus(lessonId);
 export const masteredLessonIds = () => lessons.filter(l=>lessonStatus(l.id).consolidated).map(l=>l.id);
 export function completeWorkshop(moduleId, setId, results) {
@@ -56,7 +61,9 @@ export function nextLesson() {
   const p = getProfile();
   const needs = p.diagnostic?.results?.filter(r => !r.correct).map(r => r.lessonId) || [];
   const needsFoundation = p.diagnostic?.results?.some(r=>r.moduleId==='fundamentos'&&!r.correct);
-  const candidates = lessons.filter(l=>l.module!=='fundamentos'||needsFoundation||!p.diagnostic);
+  const order = p.studyRoute==='completa'?lessons.map(l=>l.id):[...recoveryIds,...essentialIds];
+  const candidates = order.map(id=>lessons.find(l=>l.id===id)).filter(Boolean)
+    .filter(l=>l.module!=='fundamentos'||needsFoundation||!p.diagnostic);
   const target = candidates.find(l=>needs.includes(l.id)&&!lessonStatus(l.id).autonomous) ||
     candidates.find(l=>!lessonStatus(l.id).autonomous) || candidates.find(l=>!lessonStatus(l.id).consolidated);
   // Walk to the earliest missing prerequisite, without blocking access to anything.

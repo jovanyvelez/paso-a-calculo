@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lessons, getLesson } from '../content/curriculum.js';
 import { labIds } from '../js/components/labs.js';
+import { revisedLessons } from '../content/phase2/index.js';
 const { chromium }=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 const root=fileURLToPath(new URL('../',import.meta.url));
 const artifacts=path.resolve(process.env.ARTIFACT_DIR||path.join(root,'test-results/browser'));
@@ -42,6 +43,36 @@ try {
     assert.ok(await page.locator('main').getByText('Comprueba lo aprendido',{exact:true}).count());
     await noOverflow(lesson.id);
   }
+  // Phase 2: exercise each authored bank end-to-end, not just render its text.
+  for(const id of Object.keys(revisedLessons)){
+    await go(`leccion/${id}`,getLesson(id).title);
+    assert.equal(await page.locator('.worked-example').count(),4);
+    assert.equal(await page.locator('.coverage-list li').count(),4);
+    if(['sumar-restar','raices','racionales-algebra','dominio','logaritmos'].includes(id)){
+      await page.screenshot({path:path.join(artifacts,`${id}-fase2.png`),fullPage:true});
+    }
+    await go(`ejercicios/${id}`,'Comprueba');
+    for(const q of getLesson(id).questions){
+      if(q.type==='choice')await page.locator(`input[name=answer][value="${q.answer}"]`).check();
+      else await page.locator('#answer').fill(String(q.answer));
+      await page.locator('#answer-form button[type=submit]').click();
+      await page.locator('[data-action=next-question]').click();
+    }
+    assert.ok((await page.locator('main').innerText()).includes('Dominio inicial'),id);
+    assert.ok((await page.locator('main').innerText()).includes('Objetivos con dos evidencias: 4/4'),id);
+  }
+  await go('ruta','Tu ruta');
+  assert.equal(await page.locator('[data-route=esencial]').getAttribute('aria-pressed'),'true');
+  await page.locator('[data-route=completa]').click();
+  assert.equal(await page.locator('[data-route=completa]').getAttribute('aria-pressed'),'true');
+  await page.reload();
+  await page.locator('[data-route=completa]').waitFor();
+  assert.equal(await page.locator('[data-route=completa]').getAttribute('aria-pressed'),'true');
+  await page.locator('[data-route=esencial]').click();
+  // Keep subsequent legacy regression checks isolated from the revised banks.
+  await page.locator('[data-action=profiles]').click();
+  await page.locator('#nickname').fill('Regresión');
+  await page.locator('#profile-form button').click();
   for(const id of ['signos','operar-fracciones','rectas']) {
     await go(`leccion/${id}`,getLesson(id).title);
     assert.equal(await page.locator('.worked-example').count(),4);
@@ -94,7 +125,7 @@ try {
   assert.equal(profile.attempts[1].correct,false);
   assert.equal(profile.attempts[1].solved,true);
   assert.equal(profile.quizState,null);
-  await go('ejercicios/posicional','Comprueba');
+  await go('ejercicios/intervalos','Comprueba');
   await page.locator('[data-action=show-solution]').click();
   await page.locator('[data-action=next-question]').click();
   for(let i=0;i<7;i++) {
@@ -118,7 +149,7 @@ try {
   await download.saveAs(path.join(artifacts,'paso-a-calculo-progreso-test.json'));
   const beforeImport=await page.evaluate(()=>JSON.parse(localStorage.getItem('paso-a-calculo:v1')).profiles.length);
   await page.locator('#import-file').setInputFiles(path.join(artifacts,'paso-a-calculo-progreso-test.json'));
-  await page.waitForFunction(count=>JSON.parse(localStorage.getItem('paso-a-calculo:v1')).profiles.length===count+1,beforeImport);
+  await page.waitForFunction(count=>JSON.parse(localStorage.getItem('paso-a-calculo:v1')).profiles.length===count*2,beforeImport);
   await page.locator('[data-action=profiles]').click();
   await page.locator('#nickname').fill('Amiga <script>');
   await page.locator('#profile-form button').click();
@@ -128,7 +159,8 @@ try {
     await page.setViewportSize({width,height:844});
     for(const [route,title] of [['inicio','¡Hola'],['lecciones','Una base fuerte'],['progreso','Mira todo'],
       ['talleres','Talleres'],['taller/aritmetica','Taller de'],['evaluacion/funciones','Evaluación'],
-      ['ejercicios/posicional','Comprueba'],['laboratorios','Laboratorios'],
+      ['ejercicios/posicional','Comprueba'],['laboratorios','Laboratorios'],['ruta','Tu ruta'],
+      ...Object.keys(revisedLessons).map(id=>[`leccion/${id}`,getLesson(id).title]),
       ...['signos','operar-fracciones','rectas'].map(id=>[`leccion/${id}`,getLesson(id).title])]) {
       await go(route,title);await noOverflow(`${width}:${route}`);
     }
@@ -139,6 +171,6 @@ try {
     assert.equal(await page.locator('#sidebar').evaluate(el=>el.classList.contains('open')),false);
   }
   assert.deepEqual(failures,[]);
-  console.log(`PASS browser: ${lessons.length} lesson routes, 3 reference lessons, ${labIds.length} interactive labs, keyboard, mixed answers, progressive hints, reload, mastery, diagnostic, export/import, profiles, mobile 390/320, and subdirectory hosting.`);
+  console.log(`PASS browser: ${lessons.length} lesson routes, ${Object.keys(revisedLessons).length} revised banks (${Object.values(revisedLessons).reduce((n,l)=>n+l.questions.length,0)} answers), objective coverage, persisted vacation route, 3 reference lessons, ${labIds.length} interactive labs, keyboard, mixed answers, progressive hints, reload, mastery, diagnostic, export/import, profiles, mobile 390/320, and subdirectory hosting.`);
   console.log(`Artifacts: ${artifacts}`);
 } finally {await browser.close();await new Promise(resolve=>server.close(resolve));}

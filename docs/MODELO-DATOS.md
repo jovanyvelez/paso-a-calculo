@@ -1,5 +1,24 @@
 # Modelo de contenidos y persistencia
 
+## Extensión de segunda fase
+
+`content/phase2/` sobreescribe 19 unidades después de aplicar el contenido
+legado y las referencias. Cada archivo contiene explicaciones y tareas
+individuales de un módulo; `schema.js` solo construye objetos.
+
+Los campos nuevos son `objectiveIds`, `skill`, `cognitiveDemand`,
+`arithmeticLoad` y la revisión de evidencia `p2`. Cada lección revisada tiene
+cuatro objetivos con tres tareas cada uno. Para dominio inicial se exigen dos
+evidencias por objetivo además de los criterios comunes. La política se deriva
+del banco actual, sin confiar en objetivos declarados por archivos importados.
+
+Los intentos anteriores se conservan, pero no sustituyen evidencia sobre
+objetivos ampliados. El estado informa cuántos intentos son históricos de
+otra revisión. El campo opcional `studyRoute` guarda `esencial` o `completa`;
+los perfiles antiguos usan esencial por defecto. Su importación es aditiva.
+
+El resto del documento describe la base compatible de la primera fase.
+
 ## Contenidos
 
 `content/curriculum.js` conserva los módulos y las 24 lecciones anteriores.

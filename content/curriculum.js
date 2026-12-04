@@ -1,5 +1,6 @@
 import { enrichLesson, additionalLessons, units } from './course-units.js';
 import { applyReference } from './reference-lessons.js';
+import { applyPhase2 } from './phase2/index.js';
 export const modules = [
   { id: 'fundamentos', title: 'Volver a las bases', short: 'Fundamentos · opcional', description: 'Valor posicional, operaciones y cálculo con sentido.', symbol: '10', tint: '#edf0df', tone: '#75844f', level: 'MÓDULO 0 · RECUPERACIÓN OPCIONAL', optional: true },
   { id: 'aritmetica', title: 'Amistad con los números', short: 'Aritmética', description: 'Signos, operaciones y el orden que les da sentido.', symbol: '±', tint: '#edf0df', tone: '#75844f', level: 'EL PUNTO DE PARTIDA' },
@@ -263,7 +264,7 @@ const legacyLessons = [
 
 export const lessons = [...legacyLessons, ...additionalLessons(legacyLessons.map(l => l.id))]
   .sort((a, b) => units.findIndex(u => u.id === a.id) - units.findIndex(u => u.id === b.id))
-  .map(enrichLesson).map(applyReference);
+  .map(enrichLesson).map(applyReference).map(applyPhase2);
 export const getModule = id => modules.find(item => item.id === id);
 export const getLesson = id => lessons.find(item => item.id === id);
 export const moduleLessons = id => lessons.filter(item => item.module === id);

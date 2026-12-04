@@ -24,21 +24,23 @@ recursos son relativos y las rutas usan `#`, sin configuración de reescritura.
 - Tres referencias desarrolladas con más detalle: negativos, fracciones y pendiente.
 - 540 preguntas de lección (incluyen variantes paramétricas) y los 192 ejercicios
   de los ocho talleres anteriores.
-- 21 exploraciones interactivas SVG con controles, preguntas y conclusiones.
+- 23 exploraciones interactivas SVG con controles, preguntas y conclusiones.
 - Respuestas numéricas, selección múltiple y organización de pasos.
 - Práctica acompañada, tres pistas y solución completa voluntaria.
 - Diagnóstico, recuperación posterior, repaso intercalado, evaluaciones por
   módulo e integrador.
 - Seis estados: sin iniciar, aprendizaje, práctica, dominio inicial,
   consolidación y requiere repaso.
+- Ruta esencial de vacaciones y cobertura explícita de los objetivos revisados.
 - Perfiles locales, reanudación del cuestionario, exportación/importación,
   impresión y adaptación móvil.
 
-**Estado: entrega incremental, no curso integral editorialmente terminado.**
-Las otras 42 lecciones tienen ampliación funcional, pero requieren revisión
-individual y más diversidad de problemas. No se ha validado con estudiantes ni
-revisado externamente por un docente. Consulta el seguimiento antes de presentarlo
-como material único de estudio.
+**Estado: segunda fase incremental, no curso integral terminado.**
+Se reescribieron individualmente 19 de las 42 lecciones pendientes, con cuatro
+ejemplos distintos, doce tareas variadas y objetivos vinculados a sus evidencias.
+Se conservan las tres referencias previas; quedan 23 revisiones individuales.
+La ruta esencial distingue prioridad de contenidos complementarios. No se ha
+validado con estudiantes ni revisado externamente por un docente.
 
 ## Organización
 
@@ -46,6 +48,8 @@ como material único de estudio.
 content/curriculum.js          API de módulos y lecciones; contenido legado
 content/course-units.js        Nuevas unidades y familias procedimentales
 content/reference-lessons.js   Tres referencias autoradas individualmente
+content/phase2/                Revisión individual por módulo; ayudantes solo estructurales
+content/study-paths.js         Ruta esencial de vacaciones y prioridades
 content/workshops.js           Talleres anteriores, conservados
 content/resources.js           Recursos opcionales y fórmulas
 js/components/                Estructura, componentes y laboratorios
@@ -98,3 +102,6 @@ Los artefactos de prueba van a `test-results/`, excluido de Git.
 - [Cambios](docs/CAMBIOS.md)
 - [Pruebas ejecutadas y límites](docs/PRUEBAS.md)
 - [Seguimiento y próximos pasos](docs/SEGUIMIENTO.md)
+- [Segunda fase y alcance real](docs/FASE-2.md)
+- [Pendientes por lección](docs/REVISION-POR-LECCION.md)
+- [Evaluación de KaTeX local](docs/KATEX.md)

@@ -5,6 +5,7 @@ import { moduleProgress, workshopSummary, lessonStatus } from '../services/progr
 import { pageHeading, moduleCard, progressBar, backLink, escapeHTML as e } from '../components/ui.js';
 import { labView } from '../components/labs.js';
 import { icon } from '../components/icons.js';
+import { priorityOf } from '../../content/study-paths.js';
 export function catalog(filter='all') {
   const list=modules.filter(m=>filter==='pending'?moduleProgress(m.id)<100:filter==='done'?moduleProgress(m.id)===100:true);
   return `<div class="page">${pageHeading('Una base fuerte, paso a paso',`${modules.length} módulos · ${lessons.length} lecciones · ${lessons.reduce((n,l)=>n+l.questions.length,0)} preguntas de lección`)}
@@ -28,6 +29,7 @@ export function lessonView(id) {
   const m=getModule(l.module),p=getProfile(),next=lessons[lessons.indexOf(l)+1],status=lessonStatus(id);
   return `<article class="page">${backLink(`#/modulo/${l.module}`,m.title)}<div class="eyebrow muted">${m.short} · COMPRENDER → REPRESENTAR → FORMALIZAR → APLICAR</div>
     ${pageHeading(l.title,l.goal)}
+    <p class="muted">${priorityOf(id)}${l.editorialStatus==='phase2-reviewed'?' · Edición pedagógica revisada':''}</p>
     <span class="state-chip ${status.state}">${status.label}</span>
     <div class="two-columns"><div class="lesson-course">
       <section class="card lesson-section"><h2>¿Qué vas a aprender?</h2><ul>${(l.objectives||[l.goal,'Justificar un procedimiento, detectar un error y comprobar una respuesta.']).map(o=>`<li>${e(o)}</li>`).join('')}</ul>
@@ -43,7 +45,10 @@ export function lessonView(id) {
       <section class="card lesson-section"><h2>Comprueba lo aprendido</h2><p>${l.questions.length} preguntas: concepto, procedimiento, aplicación, identificación de errores y organización de pasos. Puedes pedir pistas en cualquier momento: el resultado se registrará como acompañado, y podrás volver a demostrar autonomía después.</p>
       <div class="settings-actions"><a class="btn" href="#/ejercicios/${id}">Comprobación autónoma</a><a class="btn secondary" href="#/recuperacion/${id}">Repaso posterior</a></div>
       <hr><button class="btn outline" data-action="read" data-id="${id}">${p.read.includes(id)?'Lección leída ✓':'Marcar como leída'}</button></section>
-    </div><aside class="stack lesson-aside"><section class="card"><h3>Tu evidencia de aprendizaje</h3><p><strong>${status.label}</strong></p><p>${status.distinct}/8 preguntas distintas sin ayuda · ${status.conceptual}/2 conceptuales o de razonamiento · ${status.procedural}/2 de procedimiento o aplicación.</p><a class="text-link" href="#/progreso">Qué significa consolidar</a></section>
+    </div><aside class="stack lesson-aside"><section class="card"><h3>Tu evidencia de aprendizaje</h3><p><strong>${status.label}</strong></p><p>${status.distinct}/8 preguntas distintas sin ayuda · ${status.conceptual}/2 conceptuales o de razonamiento · ${status.procedural}/2 de procedimiento o aplicación.</p>
+    ${status.coverage.length?`<p>Además, dos evidencias por objetivo:</p><ol class="coverage-list">${status.coverage.map((item,i)=>`<li>${e(l.objectives[i])}<br><strong>${item.count}/2 evidencias sin ayuda</strong></li>`).join('')}</ol>`:''}
+    ${status.previousEvidence?`<p>Conservamos ${status.previousEvidence} intentos de la edición anterior. Los nuevos objetivos necesitan evidencia del banco revisado; el historial no se ha borrado.</p>`:''}
+    <a class="text-link" href="#/progreso">Qué significa consolidar</a></section>
     <section class="card"><h3>Una sesión manejable</h3><p>No leas todo de una vez. Explora una idea, resuelve un ejemplo, practica y deja una pregunta escrita para retomar mañana.</p><button class="btn outline small" data-action="print">Imprimir lección</button></section>
     ${getWorkshop(l.module)?`<a class="btn secondary" href="#/taller/${l.module}">Más práctica en el taller</a>`:''}
     ${next?`<section class="card"><h3>Próxima conexión</h3><a class="text-link" href="#/leccion/${next.id}">${next.title} ${icon('arrow',14)}</a></section>`:''}</aside></div></article>`;

@@ -1,8 +1,13 @@
 export const MASTERY_RULE = '8 preguntas distintas sin ayuda, al menos 2 conceptuales/de razonamiento y 2 de procedimiento/aplicación, y ≥80 % en las últimas 10 evidencias distintas. Consolidación: 3 aciertos distintos en un repaso al menos 20 horas después.';
-export function masteryFor(lessonId, attempts = [], read = false) {
+export function masteryFor(lessonId, attempts = [], read = false, policy = null) {
   const all=attempts.filter(a=>a.lessonId===lessonId);
+  const questions=policy?new Map(policy.questions.map(q=>[q.id,q])):null;
   const evidence = attempts.filter(a => a.lessonId === lessonId && a.version === 2 && a.questionId &&
-    Number.isFinite(Date.parse(a.date)) && a.mode !== 'diagnostico' && a.mode !== 'guiada');
+    Number.isFinite(Date.parse(a.date)) && a.mode !== 'diagnostico' && a.mode !== 'guiada' &&
+    (!questions||questions.has(a.questionId))).map(a=>questions?{...a,category:questions.get(a.questionId).category}:a);
+  const coverageOf = positive => (policy?.objectiveIds||[]).map(id=>({
+    id, count:positive.filter(a=>questions.get(a.questionId).objectiveIds.includes(id)).length,
+  }));
   const latest = new Map();
   for (const a of evidence) latest.set(a.questionId, a);
   const recent = [...latest.values()].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,10);
@@ -21,7 +26,8 @@ export function masteryFor(lessonId, attempts = [], read = false) {
     const recentAtTime=distinct.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,10);
     if(positive.length>=8 && positive.filter(item=>['concepto','razonamiento'].includes(item.category)).length>=2 &&
        positive.filter(item=>['procedimiento','aplicacion'].includes(item.category)).length>=2 &&
-       recentAtTime.filter(item=>item.correct).length/recentAtTime.length>=.8) {
+        recentAtTime.filter(item=>item.correct).length/recentAtTime.length>=.8 &&
+        coverageOf(positive).every(objective=>objective.count>=2)) {
       eligibleAt=Date.parse(a.date); break;
     }
   }
@@ -36,6 +42,8 @@ export function masteryFor(lessonId, attempts = [], read = false) {
   return {state,autonomous,consolidated,requiresReview,distinct:firstSuccess.size,
     conceptual:[...firstSuccess.values()].filter(a=>['concepto','razonamiento'].includes(a.category)).length,
     procedural:[...firstSuccess.values()].filter(a=>['procedimiento','aplicacion'].includes(a.category)).length,
+    coverage:coverageOf([...firstSuccess.values()]),
+    previousEvidence:all.filter(a=>a.version===2&&questions&&!questions.has(a.questionId)).length,
     accuracy,retained,eligibleAt,label:{repaso:'Requiere repaso',consolidado:'Dominio consolidado',
       inicial:'Dominio inicial',practica:'En práctica',aprendizaje:'En aprendizaje','sin-iniciar':'Sin iniciar'}[state]};
 }

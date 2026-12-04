@@ -2,6 +2,8 @@ import { escapeHTML as e } from './ui.js';
 
 const control = (key, label, min, max, value, step = 1) => ({ key, label, min, max, value, step });
 const defs = {
+  reagrupar: ['La llevada conserva la cantidad', 'Ver cómo diez unidades se convierten en una decena al sumar.', [control('a','Primera cantidad',10,59,28),control('b','Segunda cantidad',10,39,17)], '¿De dónde sale la decena adicional cuando las unidades suman diez o más?', 'Reagrupar cambia la representación: diez unidades pasan a una decena; no se añade una cantidad nueva.'],
+  grupos: ['Contar grupos y deshacer el reparto', 'Relacionar producto, suma repetida y división.', [control('g','Número de grupos',1,6,4),control('n','Objetos en cada grupo',1,8,3)], 'Predice el total. Si se reparte entre todos los grupos, ¿cuántos objetos recibe cada uno?', 'Multiplicar reúne grupos iguales; dividir el total entre el número de grupos recupera lo que había en cada uno.'],
   posicional: ['El mismo dígito, otro valor', 'Relacionar posición, cantidad y escritura decimal.', [control('x','Décimas',0,20,5)], '¿Cuántas centésimas equivalen a cada décima?', 'Cambiar la partición cambia el número de partes, no la cantidad representada.'],
   recta: ['La recta como mapa', 'Distinguir posición, orden y distancia.', [control('x','Posición',-10,10,-3)], '¿Qué cambia al pasar al lado opuesto del cero? ¿Qué distancia se conserva?', 'El signo indica lado; el valor absoluto indica distancia al cero.'],
   negativos: ['Moverse con números negativos', 'Interpretar la suma como desplazamiento.', [control('a','Punto de partida',-5,5,-3),control('b','Desplazamiento',-5,5,4)], 'Predice el resultado antes de mover el segundo control. ¿Sumar un negativo lleva hacia dónde?', 'La suma desplaza; no usa la regla de signos de la multiplicación.'],
@@ -63,6 +65,27 @@ function bar(parts,taken,y) {
 function output(type,v) {
   let image='', math='', rows=[];
   switch(type) {
+    case 'reagrupar': {
+      const ones=v.a%10+v.b%10,carry=Math.floor(ones/10),sum=v.a+v.b,tens=Math.floor(sum/10),remaining=sum%10;
+      let shapes='';
+      for(let i=0;i<tens;i++)shapes+=`<rect x="${45+i*35}" y="55" width="19" height="85" rx="3" fill="#92aa72"/>`;
+      for(let i=0;i<remaining;i++)shapes+=dot(55+i*35,185);
+      image=svg(shapes+text(220,30,'Cada barra vale 10; cada punto vale 1.')+text(220,230,`${tens} decenas y ${remaining} unidades`),'Representación del resultado con barras de decenas y puntos de unidades.');
+      math=`${v.a}+${v.b}=${sum} · unidades: ${v.a%10}+${v.b%10}=${ones}=${carry} decena(s)+${ones%10} unidades · decenas: ${Math.floor(v.a/10)}+${Math.floor(v.b/10)}+${carry}=${tens}`;
+      rows=[['Unidades antes de reagrupar',ones],['Decenas formadas con ellas',carry],['Total conservado',sum]];
+      break;
+    }
+    case 'grupos': {
+      let groups='';
+      for(let row=0;row<v.g;row++){
+        groups+=`<rect x="50" y="${15+row*35}" width="${v.n*35+12}" height="30" rx="7" fill="#eef2e6" stroke="#c6d4b7"/>`;
+        for(let column=0;column<v.n;column++)groups+=dot(70+column*35,30+row*35);
+      }
+      image=svg(groups,`${v.g} grupos de ${v.n} objetos; en total ${v.g*v.n}.`);
+      math=`${Array(v.g).fill(v.n).join('+')}=${v.g*v.n} · ${v.g}×${v.n}=${v.g*v.n} · ${v.g*v.n}÷${v.g}=${v.n}`;
+      rows=[['Grupos',v.g],['Objetos por grupo',v.n],['Total',v.g*v.n]];
+      break;
+    }
     case 'posicional':
       image=svg(bar(20,v.x,80)+text(220,145,'La barra completa contiene 2 unidades.')+text(220,165,'Cada pieza representa 1/10 de unidad.'),'Veinte décimas forman dos unidades. Cada pieza coloreada representa una décima.');
       math=`${v.x}/10 = ${v.x*10}/100 = ${fmt(v.x/10)}`; break;
