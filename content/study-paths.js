@@ -1,21 +1,29 @@
-// Editorial priorities, not an estimate that every student finishes in a month.
 export const essentialStages = [
-  { title:'Recuperación si la necesitas', conditional:true, note:'Haz el diagnóstico. Si una operación no se entiende, reconstruye aquí su significado y su algoritmo.',
+  { title:'Recuperación aritmética si la necesitas', conditional:true,
+    note:'Empieza por la primera operación que no puedes explicar o comprobar en papel.',
     ids:['posicional','sumar-restar','multiplicar-dividir'] },
-  { title:'1. Leer y ordenar números', note:'Antes de álgebra: signos, agrupación y factores.',
+  { title:'Semana 1 · Números y operaciones', hours:[8,11],
+    note:'Incluye el diagnóstico y la recuperación que indique. Comprueba una resta con una suma y una división con un producto antes de pasar a fracciones.',
     ids:['conjuntos','signos','orden','estimar','mcm'] },
-  { title:'2. Trabajar con partes y escalas', note:'No memorices reglas sin reconocer la unidad que se conserva. Exponentes racionales exige la base positiva y las restricciones de raíz.',
-    ids:['fracciones-base','comparar-fracciones','operar-fracciones','porcentajes','exponentes','raices','exponentes-racionales'] },
-  { title:'3. Expresar, transformar y resolver', note:'Justifica las equivalencias y comprueba restricciones. Ecuaciones con fracciones y cuadráticas son esenciales, no complementos opcionales.',
-    ids:['expresiones','distributiva','factorizar','racionales-algebra','lineales','ecuaciones-fracciones','cuadraticas','despejes','intervalos'] },
-  { title:'4. Interpretar relaciones', note:'La lectura de funciones y gráficas es prioritaria para cálculo. Composición enlaza procesos y dominios.',
-    ids:['coordenadas','funcion','dominio','rectas','composicion','tramos'] },
-  { title:'5. Un puente, no un curso de cálculo', note:'Solo después de las bases, explora tendencia y tasa instantánea.',
-    ids:['limites','derivadas'] },
+  { title:'Semana 2 · Fracciones, potencias y raíces', hours:[8,11],
+    note:'Dibuja una unidad común para sumar partes. Antes de dividir una fracción compleja, encierra cada bloque y comprueba el divisor.',
+    ids:['fracciones-base','comparar-fracciones','operar-fracciones','fracciones-complejas','exponentes','raices'] },
+  { title:'Semana 3 · Álgebra y ecuaciones', hours:[8,11],
+    note:'Expande para verificar una factorización. Escribe qué operación haces a ambos miembros y comprueba las soluciones en la ecuación original.',
+    ids:['expresiones','distributiva','factorizar','racionales-algebra','lineales','ecuaciones-fracciones','cuadraticas'] },
+  { title:'Semana 4 · Funciones y gráficas', hours:[8,11],
+    note:'Pasa de una tabla a una gráfica; explica qué entradas se admiten y qué dice la pendiente en las unidades del problema.',
+    ids:['despejes','intervalos','coordenadas','funcion','dominio','rectas','tramos'] },
+  { title:'Semana 5 · Consolidación y conexión con cálculo', hours:[8,11],
+    note:'Vuelve a los fundamentos al día siguiente y varios días después. Si puedes explicarlos y aplicarlos sin ayuda, conecta dominio con composición y pendiente con límite; también puedes dedicar toda la semana a recuperar bases.',
+    ids:['composicion','limites'] },
 ];
-export const essentialIds = essentialStages.filter(s=>!s.conditional).flatMap(s=>s.ids);
-export const recoveryIds = essentialStages.filter(s=>s.conditional).flatMap(s=>s.ids);
+export const essentialIds = essentialStages.filter(stage=>!stage.conditional).flatMap(stage=>stage.ids);
+export const recoveryIds = essentialStages.find(stage=>stage.conditional).ids;
+export const recommendedIds = ['exponentes-racionales','transformaciones','inversas','exponenciales','logaritmos','triangulos','radianes','laterales','indeterminaciones','derivadas'];
 export function priorityOf(id) {
-  return recoveryIds.includes(id)?'Recuperación según diagnóstico':
-    essentialIds.includes(id)?'Ruta esencial':'Complementario según tu programa';
+  if(recoveryIds.includes(id)) return 'Fundamental si necesitas recuperación';
+  if(essentialIds.includes(id)) return 'Fundamental';
+  if(recommendedIds.includes(id)) return 'Recomendado';
+  return 'Complementario';
 }

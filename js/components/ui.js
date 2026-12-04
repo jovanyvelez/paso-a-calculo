@@ -7,7 +7,7 @@ export function mathHTML(tex) {
   const source=String(tex);
   if(globalThis.katex?.renderToString){
     try {
-      return globalThis.katex.renderToString(source,{throwOnError:false,displayMode:false,output:'htmlAndMathml',strict:'warn'});
+      return globalThis.katex.renderToString(source,{throwOnError:true,displayMode:false,output:'htmlAndMathml',strict:'warn'});
     } catch { /* Fall through to readable source. */ }
   }
   return `<code class="math-fallback">${escapeHTML(source)}</code>`;

@@ -1,5 +1,8 @@
 # Seguimiento de la reestructuración
 
+La [versión candidata](VERSION-CANDIDATA.md) contiene el estado actual.
+El resto de esta página conserva el registro de la iteración anterior.
+
 Última actualización: 2026-12-03.
 
 ## Actualización: cierre editorial de la segunda fase

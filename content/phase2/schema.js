@@ -11,5 +11,5 @@ export const N = (objective, skill, prompt, answer, hints, steps, feedback = {},
 export const C = (objective, skill, prompt, options, answer, explanation, hints, arithmeticLoad = 'baja') =>
   ({type:'choice', objective, skill, category:categories[skill], prompt,
     options:options.map((text,i)=>({id:String(i),text})), answer:String(answer), explanation, hints, arithmeticLoad});
-export const W = (expression,strategy,steps,verification) =>
-  ({expression,strategy,steps,verification});
+export const W = (expression,strategy,steps,verification,tex) =>
+  ({expression,strategy,steps,verification,tex});

@@ -105,14 +105,14 @@ export const remainingFunctionLessons = {
       ['Comparar lados antes de hablar de continuidad','Una tarifa que vale 3 antes de una hora y 5 después muestra un salto. Cambiar el valor exacto en una hora no iguala los costos vecinos. Más adelante llamaremos límites laterales a esas tendencias.'],
     ],
     examples:[
-      W('f(x)=x+1 si x≤0; 2x si x>0','Evaluar tres clases de entrada.',['f(−2)=−2+1=−1 por el primer tramo.','f(0)=1 porque ≤ incluye cero.','f(2)=4 por el segundo tramo.'],'La desigualdad de cada bloque es parte de la fórmula.'),
+      W('f(x)=x+1 si x≤0; 2x si x>0','Evaluar tres clases de entrada.',['f(−2)=−2+1=−1 por el primer tramo.','f(0)=1 porque ≤ incluye cero.','f(2)=4 por el segundo tramo.'],'La desigualdad de cada bloque es parte de la fórmula.',String.raw`f(x)=\begin{cases} x+1 & x\le0 \\ 2x & x>0 \end{cases}`),
       W('Tarifa 3 hasta una hora y 5 al superar una hora','Traducir un extremo incluido.',['Para 0≤t≤1, C(t)=3.','Para t>1, C(t)=5.','C(1)=3 y C(1,01)=5.'],'“Hasta” se interpreta incluido aquí; si el contrato dice otra cosa cambia la regla.'),
       W('(x²−1)/(x−1) frente a 1/(x−1)','Distinguir hueco de asíntota.',['En la primera se factoriza y queda x+1 para x≠1.','Sus salidas cercanas van a 2: hueco en (1,2).','En la segunda no se cancela un factor; por ejemplo 0,01 en el denominador produce 100.'],'La restricción de x=1 existe en ambas, pero la tendencia es distinta.'),
       W('f(x)=2 si x<0; 4 si x≥0','Comparar vecinos de cero.',['Las entradas negativas cercanas dan 2.','Las positivas cercanas dan 4; f(0)=4.','No hay una única tendencia bilateral en cero.'],'Asignar f(0)=3 no elimina el salto.'),
     ],
     questions:[
       N(0,'procedimiento','f(x)=x+1 si x≤0; 2x si x>0. Calcula f(−3).',-2,['La entrada es negativa.','Usa x+1.','−3+1=−2.'],['f(−3)=−2.','El tramo 2x no aplica.','La condición se revisó antes de calcular.']),
-      N(0,'interpretacion','Con esa misma función, calcula f(0).',1,['El símbolo ≤ incluye cero.','Usa el primer tramo.','0+1=1.'],['f(0)=1.','No se usa 2×0.','El extremo pertenece al primer bloque.']),
+      N(0,'interpretacion','Para f(x)=x+1 si x≤0 y f(x)=2x si x>0, calcula f(0).',1,['El símbolo ≤ incluye cero.','Usa el primer tramo.','0+1=1.'],['f(0)=1.','No se usa 2×0.','El extremo pertenece al primer bloque.']),
       C(0,'error','Si f(x)=3 para x<1 y 5 para x≥1, f(1) es…',['5.','3.','4, el promedio.'],0,'El segundo tramo incluye la igualdad.',['Revisa el extremo.','1≥1 es verdadero.','No se promedian reglas.']),
       C(1,'comparacion','¿Qué diferencia un hueco finito de una asíntota vertical?',['En el hueco la tendencia puede ser finita; en una asíntota la magnitud crece sin límite por algún lado.','Todo cero de denominador es hueco.','Toda función racional está definida en todo ℝ.'],0,'Se analiza la expresión y los valores cercanos, no solo el denominador aislado.',['Intenta factorizar.','Observa vecinos.','Compara las dos racionales del ejemplo.']),
       N(1,'procedimiento','¿Hacia qué valor se aproxima (x²−4)/(x−2) cerca de x=2?',4,['Factoriza el numerador.','Fuera de 2 queda x+2.','La tendencia es 2+2.'],['La tendencia es 4.','La fórmula original no está definida en 2.','Es un hueco, no una división válida por cero.']),

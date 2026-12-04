@@ -1,11 +1,12 @@
 import { getLesson, getModule } from '../../content/curriculum.js';
 import { workshopQuestions, getWorkshopSet } from '../../content/workshops.js';
+import { assessmentTransfer } from '../../content/assessment-transfer.js';
 import { getProfile, updateProfile } from '../services/storage.js';
 import { recordAttempt, completePractice, completeWorkshop, lessonStatus } from '../services/progress.js';
 import { validateQuestion } from '../learning/answer-validator.js';
 import { diagnosticQuestions, reviewQuestions, practiceQuestions, examQuestions, generatedQuestions, retrievalQuestions, guidedQuestions, moduleAssessment } from '../learning/exercise-engine.js';
 import { graphSVG } from '../components/labs.js';
-import { escapeHTML as e, pageHeading, progressBar, backLink } from '../components/ui.js';
+import { escapeHTML as e, pageHeading, progressBar, backLink, mathExpression } from '../components/ui.js';
 import { icon } from '../components/icons.js';
 let session = null;
 const titles = { diagnostico:'Tu punto de partida', repaso:'Un repaso para ti', ejercicios:'Comprueba lo aprendido',
@@ -56,7 +57,7 @@ export function startQuiz(type,id,variant) {
         const q=prepared.find(item=>item.id===r.id);
         return q?{...q,correct:r.correct===true,solved:r.solved===true,tries:Number(r.tries)||0,usedHint:!!r.usedHint}:null;
       }).filter(Boolean);
-      session={key,type,lessonId:['ejercicios','guiada','recuperacion'].includes(type)?id:null,moduleId:type==='taller'?id:null,setId:variant,seed,questions:prepared,
+      session={key,type,routeId:id,lessonId:['ejercicios','guiada','recuperacion'].includes(type)?id:null,moduleId:type==='taller'?id:null,setId:variant,seed,questions:prepared,
         index:saved.index,tries:Math.max(0,Number(saved.tries)||0),hintCount:Math.min(3,Math.max(0,Number(saved.hintCount)||0)),
         input:String(saved.input||'').slice(0,100),answered:!!saved.answered,revealed:!!saved.revealed,results,feedback:'',
         done:false,recorded:false,resumed:true};
@@ -64,14 +65,14 @@ export function startQuiz(type,id,variant) {
       return;
     }
   }
-  session={key,type,lessonId:['ejercicios','guiada','recuperacion'].includes(type)?id:null,
+  session={key,type,routeId:id,lessonId:['ejercicios','guiada','recuperacion'].includes(type)?id:null,
     moduleId:type==='taller'?id:null,setId:variant,seed,questions:questions.map(q=>prepare(q,seed)),
     index:0,tries:0,hintCount:0,input:'',results:[],feedback:'',answered:false,revealed:false,done:false,recorded:false};
   persist();
 }
 import { curriculumQuestions } from '../../content/curriculum.js';
 import { workshops } from '../../content/workshops.js';
-const allCourseQuestions = () => [...curriculumQuestions(),...workshops.flatMap(w=>w.sets.flatMap(set=>workshopQuestions(w.moduleId,set.id)))];
+const allCourseQuestions = () => [...curriculumQuestions(),...assessmentTransfer,...workshops.flatMap(w=>w.sets.flatMap(set=>workshopQuestions(w.moduleId,set.id)))];
 export const clearQuiz=()=>{session=null;};
 export const currentQuestion=()=>session?.questions[session.index]||null;
 function responseForm(q,s) {
@@ -98,8 +99,8 @@ export function quizView() {
     ${s.type==='guiada'?'<div class="notice">Esta práctica acompaña el aprendizaje y no acredita dominio. Usa todas las ayudas que necesites. Después prueba la comprobación autónoma.</div>':''}
     <div class="quiz-header"><span>Pregunta ${s.index+1} de ${s.questions.length}</span><span>${q.cognitiveDemand||q.category||'procedimiento'}${q.arithmeticLoad?` · carga numérica ${q.arithmeticLoad}`:` · ${q.level||'práctica'}`}</span></div>${progressBar(Math.round(100*s.index/s.questions.length),'Preguntas recorridas')}
     <section class="card question-card"><span class="tag">${getModule(q.moduleId)?.short||'Práctica'}</span><h2>${e(q.prompt)}</h2>
+    ${q.tex?mathExpression(q.tex,q.mathLabel):''}
     ${q.graph?graphSVG(x=>q.graph.m*x+q.graph.b,{label:`Recta y=${q.graph.m}x+${q.graph.b}. Su salida baja al avanzar a la derecha y corta el eje vertical en ${q.graph.b}.`}):''}
-    ${s.type==='guiada'&&q.steps?`<div class="notice"><strong>Primer paso acompañado</strong><br>${e(q.steps[0])}</div>`:''}
     ${responseForm(q,s)}
     <div id="quiz-feedback" aria-live="polite">${s.feedback}</div>
     ${s.hintCount&&!s.answered?`<div class="notice"><strong>Ayudas progresivas</strong><ol>${hintsFor(q).slice(0,s.hintCount).map(hint=>`<li>${e(hint)}</li>`).join('')}</ol></div>`:''}
@@ -135,7 +136,8 @@ export function submitAnswer(raw) {
   if(result.correct) finishAnswer(true);
   else {
     const feedback=q.feedback?.[raw];
-    s.feedback=`<div class="feedback retry"><strong>Esta respuesta aún no coincide.</strong><p>${e(feedback||'No podemos deducir solo del resultado qué paso te costó. Compara el significado de la operación, sus condiciones y los pasos del ejemplo. Puedes pedir la siguiente pista sin revelar toda la solución.')}</p><p>Puedes volver a intentar o elegir «Ver solución completa». La ayuda no te impide demostrar autonomía en otra sesión.</p></div>`;
+    const nextStep=q.hints?.[0]||q.hint;
+    s.feedback=`<div class="feedback retry"><strong>Revisa tu primer paso.</strong><p>${e(feedback||(nextStep?`Vuelve al enunciado y usa esta comprobación: ${nextStep}`:'Compara tus pasos con la operación pedida y comprueba sus condiciones.'))}</p><p>Puedes volver a intentar o elegir «Ver solución completa». Registra qué cambiarías para la próxima vez.</p></div>`;
     persist();
   }
 }
@@ -162,19 +164,24 @@ function resultsView() {
   const s=session,correct=s.results.filter(r=>r.correct).length,solved=s.results.filter(r=>r.solved).length;
   const weak=[...new Set(s.results.filter(r=>!r.correct).map(r=>r.lessonId))].filter(id=>getLesson(id));
   const status=s.lessonId&&getLesson(s.lessonId)?lessonStatus(s.lessonId):null;
+  const transfer=s.results.filter(r=>r.reserved);
+  const concepts=s.results.filter(r=>['concepto','razonamiento'].includes(r.category));
+  const procedures=s.results.filter(r=>r.category==='procedimiento');
+  const score=items=>`${items.filter(r=>r.correct).length}/${items.length}`;
   return `<div class="page quiz">${pageHeading('Cada intento te enseña algo','El aprendizaje acompañado y la evidencia autónoma son cosas distintas.')}
     <section class="card"><div class="eyebrow">${titles[s.type]}</div><div class="result-score">${correct}<small> / ${s.questions.length}</small></div>
       <p>Resueltas al primer intento sin ayuda. Resueltas en total, incluyendo acompañamiento: ${solved}.</p>
+      ${transfer.length?`<p>Conceptos y razonamiento: ${score(concepts)} sin ayuda.${procedures.length?` Procedimientos: ${score(procedures)} sin ayuda.`:''}</p><p>Transferencia en problemas reservados: ${score(transfer)} sin ayuda. Si ya viste esos problemas en otra evaluación, interpreta el resultado como repaso.</p>`:''}
       ${status?`<div class="notice"><strong>${status.label}</strong><br>${status.distinct} preguntas distintas sin ayuda · ${status.conceptual} conceptuales/de razonamiento · ${status.procedural} de procedimiento/aplicación.${status.coverage.length?`<br>Objetivos con dos evidencias: ${status.coverage.filter(o=>o.count>=2).length}/${status.coverage.length}.`:''}<br>Para consolidar hace falta además un repaso posterior. <a class="text-link" href="#/progreso">Ver criterios</a></div>`:''}
       ${s.type==='diagnostico'?'<div class="notice">Un diagnóstico breve orienta, no mide todo lo que sabes. Las dificultades de fundamentos activan una recomendación de recuperación; los módulos siguen abiertos.</div>':''}
       <h3>${weak.length?'Ideas para reforzar':'Sigue explicando el porqué'}</h3><div class="filters">${weak.map(id=>`<a class="btn secondary small" href="#/leccion/${id}">${getLesson(id).title}</a>`).join('')}</div>
       <div class="settings-actions"><a class="btn" href="${s.type==='taller'?`#/taller/${s.moduleId}`:'#/ruta'}">${s.type==='taller'?'Elegir otra sesión':'Ver mi ruta'}</a><button class="btn outline" data-action="retry-quiz">Volver a practicar</button>${s.lessonId?`<a class="btn secondary" href="#/recuperacion/${s.lessonId}">Repaso posterior</a>`:''}</div>
-    </section><div class="section-heading"><h2>Reconstruye los procedimientos</h2></div><div class="result-list">${s.results.map(r=>`<details class="result-item"><summary>${r.correct?'✓':r.solved?'↗':'↻'} ${e(r.prompt)}</summary><p>${e(r.explanation)}</p><p>Respuesta: ${e(answerText(r))}</p><a class="text-link" href="#/leccion/${r.lessonId}">Volver a la explicación</a></details>`).join('')}</div></div>`;
+    </section><div class="section-heading"><h2>Reconstruye los procedimientos</h2></div><div class="result-list">${s.results.map(r=>`<details class="result-item"><summary>${r.correct?'✓':r.solved?'↗':'↻'} ${e(r.prompt)}</summary>${r.tex?mathExpression(r.tex,r.mathLabel):''}<p>${e(r.explanation)}</p><p>Respuesta: ${e(answerText(r))}</p><a class="text-link" href="#/leccion/${r.lessonId}">Volver a la explicación</a></details>`).join('')}</div></div>`;
 }
 export function retryQuiz() {
   if(!session)return;
-  const {type,lessonId,moduleId,setId}=session;
+  const {type,routeId,setId}=session;
   updateProfile({quizState:null});session=null;
-  startQuiz(type,type==='taller'?moduleId:lessonId,setId);
+  startQuiz(type,routeId,setId);
 }
 export function rememberInput(value) {if(session&&!session.answered){session.input=String(value||'');persist();}}

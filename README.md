@@ -31,16 +31,17 @@ recursos son relativos y las rutas usan `#`, sin configuración de reescritura.
   módulo e integrador.
 - Seis estados: sin iniciar, aprendizaje, práctica, dominio inicial,
   consolidación y requiere repaso.
-- Ruta esencial de vacaciones y cobertura explícita de los objetivos revisados.
+- Ruta vacacional de cinco semanas (40–55 horas), recuperación según el
+  diagnóstico y cobertura explícita de objetivos.
 - Perfiles locales, reanudación del cuestionario, exportación/importación,
   impresión y adaptación móvil.
 - Tema claro, oscuro o automático según el sistema, con preferencia guardada.
 
-**Estado: revisión editorial interna completa; validación educativa pendiente.**
+**Estado: versión candidata para pilotaje; validación educativa pendiente.**
 Las 45 lecciones tienen objetivos, cuatro ejemplos propios, doce tareas variadas,
 tarea de desarrollo en papel y criterios de autocomprobación. Se conservan las
-tres referencias previas. La ruta esencial distingue prioridad de contenidos
-complementarios. **No se ha validado con estudiantes ni revisado externamente
+tres referencias previas. La ruta distingue contenidos fundamentales,
+recomendados y complementarios. **No se ha validado con estudiantes ni revisado externamente
 por un docente.** El protocolo está preparado, no ejecutado.
 
 ## Organización
@@ -96,6 +97,7 @@ Los artefactos de prueba van a `test-results/`, excluido de Git.
 
 ## Documentación
 
+- [Versión candidata: revisión por lección, cambios y límites](docs/VERSION-CANDIDATA.md)
 - [Auditoría](docs/AUDITORIA.md)
 - [Mapa curricular](docs/CURRICULO.md)
 - [Decisiones y estándar editorial](docs/PEDAGOGIA.md)

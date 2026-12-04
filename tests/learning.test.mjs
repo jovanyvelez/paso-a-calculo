@@ -18,6 +18,9 @@ test('validates finite numbers, decimal comma, signs and fractions safely', () =
   assert.equal(validateAnswer('0,8333', 5/6).correct, true);
   assert.equal(validateAnswer('0,83', 5/6).correct, false);
   assert.equal(validateAnswer('0', 5).correct, false);
+  assert.equal(validateAnswer('599999', 600000).correct, false);
+  assert.equal(validateAnswer('0,0079', .008).correct, false);
+  assert.equal(validateAnswer('0,3/0,1', 3).correct, true);
 });
 test('curriculum has unique IDs, complete structured lessons and typed answers', () => {
   assert.equal(modules.length, 9);
@@ -49,6 +52,8 @@ test('diagnostic and integrator select distinct questions with balanced modules'
     assert.equal(exam.length, 16);
     assert.equal(new Set(diagnostic.map(q => q.id)).size, 16);
     assert.equal(new Set(exam.map(q => q.id)).size, 16);
+    assert.equal(exam.filter(q=>q.reserved).length,8);
+    assert.ok(diagnostic.every(q=>!q.reserved));
     assert.ok(diagnostic.every(q => !['calculo', 'trigonometria'].includes(q.moduleId)));
     assert.equal(diagnostic.filter(q=>q.moduleId==='fundamentos').length,4);
     for (const m of modules.filter(m=>!m.optional)) assert.equal(exam.filter(q => q.moduleId === m.id).length, 2);
@@ -99,6 +104,21 @@ test('review interleaves without repeating question IDs', () => {
   assert.equal(new Set(review.map(q => q.id)).size, 8);
   assert.ok(review.some(q => q.lessonId === 'limites'));
 });
+test('workshop keys match independently computed results in set order',()=>{
+  const expected={
+    aritmetica:[[-5,17,4,13,42,-30,15,10],[4,6,39,-15,8,6,0,16],[-24,20,400,-9,14,12,0,13]],
+    fracciones:[[2/3,5/6,12,.6,.5,8,2,60],[.7,.5,30,.6,7/8,1/3,8,120],[.625,.3,30,.75,1.5,68,5/6,60]],
+    potencias:[[16,9,-4,243,12,1,4,600000],[1/8,7,.03,64,7,100,18,4],[64,9,7200,8,1.25,-27,-3,-5]],
+    algebra:[[14,10,3,13,6,3,11,5],[13,-8,3,-8,-4,4,15,-3],[19,10,7,2,7,4,20,4]],
+    ecuaciones:[[5,4,6,4,7,-3,5,-1],[8,3,8,9,4,3,4,-4],[3,3,20,12,2,6,3,-9]],
+    funciones:[[7,2,2,4,7,-4,13,7],[15,4,2,0,11,4,1,0],[.5,3,-4,5,3,9,4,3]],
+    trigonometria:[[10,1/2,1,3/5,1,4/5,13,1/3],[.8,180,1,5/12,.25,12/13,15,1/6],[8,1.5,1,8,360,.75,.75,2/3]],
+    calculo:[[5,4,12,1,6,4,1.5,2],[0,-6,6,.5,-1,7,3,8],[1,8,3,2,5,20,-2,-4]],
+  };
+  for(const {moduleId,sets} of workshops) {
+    assert.deepEqual(sets.map(set=>workshopQuestions(moduleId,set.id).map(q=>q.answer)),expected[moduleId],moduleId);
+  }
+});
 test('prerequisites form a valid acyclic graph',()=>{
   const visited=new Set(),visiting=new Set();
   function visit(id){
@@ -143,6 +163,8 @@ test('module assessments contain concept, procedure and earlier knowledge',()=>{
     assert.equal(questions.length,8);
     assert.equal(new Set(questions.map(q=>q.id)).size,8);
     assert.ok(questions.some(q=>q.category==='concepto'||q.category==='razonamiento'));
+    assert.ok(questions.filter(q=>q.moduleId===m.id&&q.category==='procedimiento').length>=2);
+    assert.deepEqual(questions.filter(q=>q.reserved).map(q=>q.moduleId),[m.id]);
     if(!m.optional)assert.equal(questions.filter(q=>q.moduleId!==m.id).length,2);
   }
   assert.deepEqual(moduleAssessment('invalid'),[]);

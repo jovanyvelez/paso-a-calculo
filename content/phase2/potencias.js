@@ -10,7 +10,7 @@ export const powerLessons = {
     ],
     examples:[
       W('3⁴ y 3×4','Distinguir cantidad de factores de multiplicar por el exponente.',['3⁴=3×3×3×3.','3×3=9 y 9×9=81.','En cambio, 3×4=12: son operaciones distintas.'],'La potencia cuenta crecimiento multiplicativo, no cuatro sumandos de 3.'),
-      W('(−2)² frente a −2²','Identificar qué expresión está elevada.',['(−2)²=(−2)(−2)=4.','−2²=−(2×2)=−4 porque la potencia precede al signo externo.','Los paréntesis cambiaron la base, no una regla de signos.'],'Escribir todos los factores permite comprobar cada signo.'),
+      W('(−2)² frente a −2²','Identificar qué expresión está elevada.',['(−2)²=(−2)(−2)=4.','−2²=−(2×2)=−4 porque la potencia precede al signo externo.','Los paréntesis cambiaron la base, no una regla de signos.'],'Escribir todos los factores permite comprobar cada signo.',String.raw`(-2)^2\quad\text{frente a}\quad -2^2`),
       W('(2³)² ÷ 2⁴','Contar factores y cancelar solo factores no nulos.',['(2³)² tiene 3×2=6 factores 2: es 2⁶.','Al dividir por 2⁴ se cancelan cuatro y quedan dos.','2²=4.'],'El cálculo directo es 64÷16=4. No se obtiene 2^(3+2−4).'),
       W('Una colonia empieza con 5 individuos y se duplica tres veces','Separar cantidad inicial de factor de crecimiento.',['Al primer paso: 5×2=10. Al segundo: 10×2=20.','Al tercero: 20×2=40.','Modelo: 5×2³=5×8=40; no (5×2)³.'],'Cada paso debe duplicar la cantidad anterior, sin volver a multiplicar por 5.'),
     ],
@@ -39,7 +39,7 @@ export const powerLessons = {
     ],
     examples:[
       W('√49 y x²=49','Separar una operación de una ecuación.',['La raíz principal exige resultado no negativo. Por eso √49=7.','La ecuación permite x=7 porque 7²=49.','También permite x=−7 porque (−7)²=49.'],'Solo la ecuación lleva las dos soluciones; no escribas √49=±7.'),
-      W('√72','Extraer un cuadrado perfecto.',['72=36×2.','√72=√36×√2=6√2.','El 2 permanece dentro porque ya no tiene factor cuadrado mayor que 1.'],'(6√2)²=72 y 6√2 es no negativo.'),
+      W('√72','Extraer un cuadrado perfecto.',['72=36×2.','√72=√36×√2=6√2.','El 2 permanece dentro porque ya no tiene factor cuadrado mayor que 1.'],'(6√2)²=72 y 6√2 es no negativo.',String.raw`\sqrt{72}`),
       W('√12+√27−√3','Simplificar antes de sumar coeficientes.',['√12=√(4×3)=2√3.','√27=√(9×3)=3√3.','2√3+3√3−√3=(2+3−1)√3=4√3.'],'No equivale a √36 ni a √(12+27−3): la raíz no se distribuye sobre sumas.'),
       W('Una plaza cuadrada tiene área 50 m². Estima su lado','Ubicar la raíz entre cuadrados conocidos.',['7²=49 y 8²=64.','49<50<64, por lo que 7<√50<8.','Exactamente √50=5√2 m, aproximadamente 7,07 m.'],'Un lado de 25 m daría 625 m²: dividir el área entre 2 no recupera el lado.'),
     ],
@@ -112,7 +112,7 @@ export const powerLessons = {
       C(2,'interpretacion','¿Qué factor racionaliza 1/(√3−1)?',['(√3+1)/(√3+1).','(√3−1)/(√3−1).','(√3+1) sin dividir por él.'],0,'La conjugada produce denominador 3−1=2 y el factor completo vale uno.',['Cambia la resta a suma conservando ambos términos.','Usa esa conjugada arriba y abajo.','El producto inferior se convierte en diferencia de cuadrados.']),
       C(2,'comparacion','¿Por qué racionalizar 1/(√3+1) no da √3−1?',['Porque abajo queda 2: el resultado es (√3−1)/2.','Porque la conjugada de una suma es otra suma.','Porque √3+1 vale cero.'],0,'Eliminar el radical no elimina el denominador numérico resultante.',['Calcula el producto inferior completo.','(√3+1)(√3−1)=3−1.','Divide el numerador por ese 2.']),
       N(3,'interpretacion','Al convertir 1/(√x+1) en (√x−1)/(x−1), ¿qué entrada permitida originalmente queda excluida en la forma nueva?',1,['Busca dónde el factor conjugado se hace cero.','√x−1=0 equivale a √x=1.','Eleva al cuadrado.'],['x=1 anula la conjugada.','La forma nueva tiene 0/0 allí.','La original sí vale 1/2.']),
-      C(3,'transferencia','Para un límite cuando x→1, ¿puede usarse esa forma racionalizada cerca de 1?',['Sí, para x≥0 y x≠1; no asigna por sí misma el valor original en 1.','No, porque ninguna forma puede transformarse cerca de un punto.','Sí, y por eso la expresión original deja de estar definida en 1.'],0,'Una equivalencia en un entorno perforado puede ayudar en un límite, sin cambiar la función original.',['Distingue vecinos del valor exacto.','El factor solo falla en el propio 1.','Las dos fórmulas coinciden para entradas cercanas distintas de 1.']),
+      C(3,'transferencia','Al estudiar 1/(√x+1) cerca de x=1, ¿puedes usar (√x−1)/(x−1) en los puntos vecinos?',['Sí, para x≥0 y x≠1; en 1 hay que usar la original.','No, porque ninguna forma puede transformarse cerca de un punto.','Sí, y por eso la expresión original deja de estar definida en 1.'],0,'Las fórmulas dan lo mismo para vecinos de 1. En 1, solo la original está definida y vale 1/2.',['Distingue los puntos vecinos del propio 1.','Comprueba cuándo se anula x−1.','Sustituye x=1 en los dos denominadores.']),
       C(3,'error','Al racionalizar 1/(√x−2), ¿qué restricciones del dominio original hay que conservar?',['x≥0 y x≠4.','Solo x≠0.','Solo x≥0.'],0,'La raíz exige x≥0 y el denominador exige √x≠2, que excluye 4.',['Revisa raíz y denominador por separado.','El radicando no puede ser negativo.','El denominador no puede ser cero.']),
     ],
   },

@@ -40,7 +40,7 @@ export const algebraLessons = {
     ],
     examples:[
       W('3(8+2)','Contar áreas o grupos sin cambiar el total.',['Un rectángulo puede tener área 3×10=30.','Al dividir su ancho: 3×8=24 y 3×2=6.','24+6=30; ambas cuentas describen el mismo todo.'],'La distributiva explica por qué 3×(8+2) no es 3×8+2.'),
-      W('(x+2)(x+3)','Distribuir todos los términos.',['x(x+3)+2(x+3).','x²+3x+2x+6.','Reúne: x²+5x+6.'],'Multiplicar los dos términos de cada bloque produce cuatro productos, incluidos los cruzados.'),
+      W('(x+2)(x+3)','Distribuir todos los términos.',['x(x+3)+2(x+3).','x²+3x+2x+6.','Reúne: x²+5x+6.'],'Multiplicar los dos términos de cada bloque produce cuatro productos, incluidos los cruzados.',String.raw`\bigl(x+2\bigr)\bigl(x+3\bigr)`),
       W('(2x−3)²','Usar la estructura de cuadrado con sus coeficientes.',['a=2x y b=3.','a²=4x²; −2ab=−12x; b²=9.','Resultado: 4x²−12x+9.'],'En x=2: (4−3)²=1 y 16−24+9=1.'),
       W('Calcular mentalmente 103×97','Reconocer conjugadas en vez de hacer un algoritmo largo.',['103=100+3 y 97=100−3.','(100+3)(100−3)=100²−3².','10000−9=9991.'],'La corrección es restar 9, no restar 3; se cancelaron los cambios lineales.'),
     ],

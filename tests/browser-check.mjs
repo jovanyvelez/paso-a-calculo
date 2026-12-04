@@ -8,6 +8,9 @@ import { fileURLToPath } from 'node:url';
 import { lessons, getLesson } from '../content/curriculum.js';
 import { labIds } from '../js/components/labs.js';
 import { revisedLessons } from '../content/phase2/index.js';
+import { assessmentTransfer } from '../content/assessment-transfer.js';
+import { resources } from '../content/resources.js';
+import { workshops, workshopQuestions } from '../content/workshops.js';
 const { chromium }=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 const root=fileURLToPath(new URL('../',import.meta.url));
 const artifacts=path.resolve(process.env.ARTIFACT_DIR||path.join(root,'test-results/browser'));
@@ -19,7 +22,7 @@ const server=http.createServer(async(req,res)=>{
     const relative=pathname.slice('/curso/'.length)||'index.html';
     const file=path.resolve(root,relative);
     if(!file.startsWith(root)) {res.writeHead(403);res.end();return;}
-    res.setHeader('Content-Type',({'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml'})[path.extname(file)]||'text/plain');
+    res.setHeader('Content-Type',({'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.woff2':'font/woff2'})[path.extname(file)]||'text/plain');
     res.end(await readFile(file));
   } catch {res.writeHead(404);res.end('Not found');}
 });
@@ -30,12 +33,42 @@ const failures=[];
 try {
   const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
   page.on('pageerror',error=>failures.push(error.message));
+  page.on('console',message=>{if(message.type()==='error') failures.push(message.text());});
   page.on('response',response=>{if(response.status()>=400) failures.push(`${response.status()} ${response.url()}`);});
   const go=async(route,heading)=>{
     await page.goto(`${base}#/${route}`);
     await page.waitForFunction(text=>document.querySelector('main h1')?.textContent.includes(text),heading);
   };
   const noOverflow=async(label)=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,label);
+  const answer=async q=>{
+    if(q.tex) {
+      assert.equal(await page.locator('.question-card .katex math').count(),1,q.id);
+      await noOverflow(q.id);
+    }
+    if(q.type==='choice') await page.locator(`input[name=answer][value="${q.answer}"]`).check();
+    else {
+      const value=q.type==='order'
+        ? await page.locator('.order-options li').allTextContents().then(items=>q.steps.map(step=>items.find(item=>item.slice(item.indexOf('.')+1).trim()===step)?.split('.')[0]).join(','))
+        : String(q.answer);
+      await page.locator('#answer').fill(value);
+    }
+    await page.locator('#answer-form button[type=submit]').click();
+    await page.locator('[data-action=next-question]').click();
+  };
+  const storedIds=()=>page.evaluate(()=>{
+    const data=JSON.parse(localStorage.getItem('paso-a-calculo:v1'));
+    return data.profiles.find(p=>p.id===data.active).quizState.ids;
+  });
+  const questionById=new Map([...lessons.flatMap(l=>l.questions),...assessmentTransfer].map(q=>[q.id,q]));
+  const finishSample=async()=>{ for(const id of await storedIds()) await answer(questionById.get(id)); };
+  const checkMath=async lesson=>{
+    const formulas=page.locator('.math-rendered');
+    assert.equal(await formulas.count(),lesson.examples.filter(example=>example.tex).length,lesson.id);
+    for(const formula of await formulas.all()){
+      assert.equal(await formula.locator('.katex math').count(),1,lesson.id);
+      assert.equal(await formula.evaluate(el=>el.scrollWidth>el.clientWidth),false,lesson.id);
+    }
+  };
   await go('inicio','¡Hola');
   assert.ok((await page.locator('.dedication').innerText()).includes('Mariana'));
   assert.ok((await page.locator('.dedication').innerText()).includes('mi querida hija'));
@@ -63,13 +96,61 @@ try {
   await page.locator('[data-action=theme-menu]').click();
   await page.locator('[data-theme-choice=light]').click();
   assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'light');
+  // A student's path from diagnostic through delayed retrieval, via the UI.
+  await page.clock.install();
+  await go('diagnostico','Tu punto');
+  await page.locator('[data-action=skip]').click();
+  await page.locator('[data-action=next-question]').click();
+  for(const id of (await storedIds()).slice(1)) await answer(questionById.get(id));
+  await go('ruta','Tu ruta');
+  assert.match(await page.locator('main').innerText(),/40–55 horas/);
+  assert.match(await page.locator('main').innerText(),/diagnóstico sugiere empezar por recuperación aritmética/);
+  assert.equal(await page.locator('.daily-card a').getAttribute('href'),'#/leccion/posicional');
+  await page.locator('.daily-card a').click();
+  await page.getByText('Comprobar los pasos que faltan',{exact:true}).click();
+  await page.locator('[data-action=read]').click();
+  await go('guiada/posicional','Ahora inténtalo');
+  await page.locator('[data-action=hint]').click();
+  await finishSample();
+  assert.match(await page.locator('main').innerText(),/En aprendizaje/);
+  await go('ejercicios/posicional','Comprueba');
+  await finishSample();
+  assert.match(await page.locator('main').innerText(),/Dominio inicial/);
+  await go('recuperacion/posicional','Recupera');
+  await finishSample();
+  assert.match(await page.locator('main').innerText(),/Dominio inicial/);
+  await page.clock.fastForward('21:00:00');
+  await go('inicio','¡Hola');
+  await page.locator('main a[href="#/recuperacion/posicional"]').click();
+  await page.waitForFunction(()=>document.querySelector('main h1')?.textContent.includes('Recupera'));
+  await finishSample();
+  assert.match(await page.locator('main').innerText(),/Dominio consolidado/);
+  await page.reload();
+  await go('leccion/posicional',getLesson('posicional').title);
+  assert.equal(await page.locator('.state-chip').innerText(),'Dominio consolidado');
+  await go('evaluacion/fracciones','Evaluación');
+  const sample=await storedIds();
+  await page.reload();
+  await page.locator('#answer-form').waitFor();
+  assert.deepEqual(await storedIds(),sample);
+  await finishSample();
+  assert.match(await page.locator('main').innerText(),/problemas reservados: 1\/1/);
+  await page.locator('[data-action=retry-quiz]').click();
+  assert.equal((await storedIds()).length,8);
+  await go('integrador','Una mirada');
+  await finishSample();
+  assert.match(await page.locator('main').innerText(),/problemas reservados: 8\/8/);
+  await go('recursos','Tu caja');
+  assert.deepEqual(await page.locator('main a[target="_blank"]').evaluateAll(links=>links.map(link=>link.href)),
+    resources.map(resource=>resource.url));
   for(const lesson of lessons) {
     await go(`leccion/${lesson.id}`,lesson.title);
     assert.ok(await page.locator('main').getByText('Comprueba lo aprendido',{exact:true}).count());
     await noOverflow(lesson.id);
+    await checkMath(lesson);
   }
-  // Phase 2: exercise each authored bank end-to-end, not just render its text.
-  for(const id of Object.keys(revisedLessons)){
+  // Exercise all 45 lesson banks end-to-end, including the references.
+  for(const {id} of lessons){
     await go(`leccion/${id}`,getLesson(id).title);
     assert.equal(await page.locator('.worked-example').count(),4);
     assert.equal(await page.locator('.coverage-list li').count(),4);
@@ -78,13 +159,15 @@ try {
     }
     await go(`ejercicios/${id}`,'Comprueba');
     for(const q of getLesson(id).questions){
-      if(q.type==='choice')await page.locator(`input[name=answer][value="${q.answer}"]`).check();
-      else await page.locator('#answer').fill(String(q.answer));
-      await page.locator('#answer-form button[type=submit]').click();
-      await page.locator('[data-action=next-question]').click();
+      await answer(q);
     }
-    assert.ok((await page.locator('main').innerText()).includes('Dominio inicial'),id);
+    assert.match(await page.locator('main').innerText(),/Dominio (inicial|consolidado)/,id);
     assert.ok((await page.locator('main').innerText()).includes('Objetivos con dos evidencias: 4/4'),id);
+  }
+  for(const workshop of workshops) for(const set of workshop.sets){
+    await go(`taller/${workshop.moduleId}/${set.id}`,set.title);
+    for(const q of workshopQuestions(workshop.moduleId,set.id)) await answer(q);
+    assert.match(await page.locator('.result-score').innerText(),/8\s*\/ 8/);
   }
   await go('ruta','Tu ruta');
   assert.equal(await page.locator('[data-route=esencial]').getAttribute('aria-pressed'),'true');
@@ -190,6 +273,7 @@ try {
       ...Object.keys(revisedLessons).map(id=>[`leccion/${id}`,getLesson(id).title]),
       ...['signos','operar-fracciones','rectas'].map(id=>[`leccion/${id}`,getLesson(id).title])]) {
       await go(route,title);await noOverflow(`${width}:${route}`);
+      if(route.startsWith('leccion/')) await checkMath(getLesson(route.split('/')[1]));
     }
     await page.screenshot({path:path.join(artifacts,`rectas-${width}.png`),fullPage:true});
     await page.locator('[data-action=menu]').click();
@@ -198,6 +282,6 @@ try {
     assert.equal(await page.locator('#sidebar').evaluate(el=>el.classList.contains('open')),false);
   }
   assert.deepEqual(failures,[]);
-  console.log(`PASS browser: ${lessons.length} lesson routes, ${Object.keys(revisedLessons).length} revised banks (${Object.values(revisedLessons).reduce((n,l)=>n+l.questions.length,0)} answers), objective coverage, persisted vacation route, 3 reference lessons, ${labIds.length} interactive labs, keyboard, mixed answers, progressive hints, reload, mastery, diagnostic, export/import, profiles, mobile 390/320, and subdirectory hosting.`);
+  console.log(`PASS browser: ${lessons.length} lessons (540 questions), 192 workshop exercises, diagnosis to delayed consolidation, cumulative assessments, ${labIds.length} labs, keyboard, persistence, export/import, profiles, links, local KaTeX, mobile 390/320 and subdirectory hosting.`);
   console.log(`Artifacts: ${artifacts}`);
 } finally {await browser.close();await new Promise(resolve=>server.close(resolve));}

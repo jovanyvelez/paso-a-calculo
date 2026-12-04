@@ -1,5 +1,6 @@
 import { curriculumQuestions, modules, getLesson } from '../../content/curriculum.js';
 import { workshops, workshopQuestions } from '../../content/workshops.js';
+import { assessmentTransfer } from '../../content/assessment-transfer.js';
 export const shuffle = array => {
   const copy = [...array];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -41,8 +42,14 @@ export function practiceQuestions(id) {
 export function retrievalQuestions(id) {
   const l=getLesson(id);
   if(!l) return [];
-  if(l.objectiveIds) return l.objectiveIds.map(objectiveId=>
-    shuffle(l.questions.filter(q=>q.objectiveIds?.includes(objectiveId)))[0]).filter(Boolean);
+  if(l.objectiveIds) {
+    const selected=[];
+    for(const objectiveId of l.objectiveIds) {
+      const candidates=shuffle(l.questions.filter(q=>q.objectiveIds.includes(objectiveId)&&!selected.includes(q)));
+      if(candidates.length) selected.push(candidates[0]);
+    }
+    return selected;
+  }
   return [shuffle(l.questions.filter(q=>q.category==='concepto'))[0],
     shuffle(l.questions.filter(q=>q.category==='razonamiento'))[0],
     ...shuffle(l.questions.filter(q=>['procedimiento','aplicacion'].includes(q.category))).slice(0,2)].filter(Boolean);
@@ -53,20 +60,20 @@ export function moduleAssessment(id) {
   if(!list)return [];
   const moduleBank=curriculumQuestions().filter(q=>q.moduleId===id);
   const conceptual=shuffle(moduleBank.filter(q=>['concepto','razonamiento'].includes(q.category))).slice(0,3);
-  const procedural=shuffle(moduleBank.filter(q=>!conceptual.includes(q))).slice(0,3);
+  const procedural=shuffle(moduleBank.filter(q=>q.category==='procedimiento')).slice(0,2);
   const previous=modules.slice(0,modules.indexOf(list)).map(m=>m.id);
   const earlier=shuffle(curriculumQuestions().filter(q=>previous.includes(q.moduleId))).slice(0,2);
-  // New assessment draws favor contextual/transfer items over naked calculation
-  // while preserving conceptual and procedural evidence for the module.
-  const used=new Set([...conceptual,...procedural,...earlier].map(q=>q.id));
-  const fresh=shuffle(moduleBank.filter(q=>!used.has(q.id)));
-  const applied=fresh.filter(q=>q.category==='aplicacion');
-  const contextual=[...applied,...fresh.filter(q=>q.skill==='contexto'||q.skill==='transferencia')];
-  return [...conceptual,...procedural,...earlier,...contextual].slice(0,8);
+  const selected=[...conceptual,...procedural,...earlier];
+  const remainder=shuffle(moduleBank.filter(q=>!selected.includes(q)));
+  const transfer=assessmentTransfer.find(q=>q.moduleId===id);
+  return [...selected,...remainder.slice(0,7-selected.length),transfer];
 }
 export function examQuestions() {
   const all = curriculumQuestions();
-  return modules.filter(m=>!m.optional).flatMap(m => shuffle(all.filter(q => q.moduleId === m.id)).slice(0, 2));
+  return modules.filter(m=>!m.optional).flatMap(m => [
+    shuffle(all.filter(q=>q.moduleId===m.id&&['concepto','razonamiento'].includes(q.category)))[0],
+    assessmentTransfer.find(q=>q.moduleId===m.id),
+  ]);
 }
 export function generatedQuestions() {
   const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;

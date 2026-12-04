@@ -37,7 +37,7 @@ test('all 45 lessons expose paper tasks and all 504 revised questions are object
   assert.equal(lessons.filter(l=>l.editorialStatus).length,45);
   assert.equal(lessons.reduce((n,l)=>n+l.questions.length,0),540);
   assert.ok(lessons.every(l=>l.objectiveIds.length===4&&l.paper?.checks.length===3));
-  assert.equal(lessons.filter(l=>l.examples.some(e=>e.tex)).length,4);
+  assert.equal(lessons.filter(l=>l.examples.some(e=>e.tex)).length,10);
 });
 test('independent numeric fixtures cover every numeric question in the revised modules',()=>{
   // Key = question index; each value was checked against the stated problem,
@@ -110,7 +110,6 @@ test('critical conceptual restrictions and exceptions are explicit',()=>{
   const calc=getLesson('derivadas');
   assert.ok(calc.examples.some(e=>e.expression.includes('f(3)')));
   assert.ok(lessons.every(l=>l.paper?.prompt&&l.paper.steps.length&&l.paper.checks.length));
-  assert.equal(lessons.filter(l=>l.examples.some(e=>e.tex)).length,4);
 });
 test('easy arithmetic can require conceptual reasoning; arithmetic load is a separate annotation',()=>{
   const difficult=getLesson('conjugadas').questions[9];
@@ -142,9 +141,10 @@ test('old-revision evidence stays historical and cannot stand in for new objecti
   assert.equal(JSON.stringify(old),before);
 });
 test('retrieval samples all four objectives of revised lessons',()=>{
-  for(const id of Object.keys(revisedLessons)){
+  for(const {id} of lessons){
     const l=getLesson(id),questions=retrievalQuestions(id);
     assert.equal(questions.length,4);
+    assert.equal(new Set(questions.map(q=>q.id)).size,4);
     assert.equal(new Set(questions.flatMap(q=>q.objectiveIds)).size,4);
     assert.ok(questions.every(q=>l.questions.some(item=>item.id===q.id)));
   }
@@ -160,6 +160,10 @@ test('essential vacation path is unique, explicit and prerequisite-complete',()=
   }
   assert.ok(essentialIds.length<lessons.length);
   assert.equal(recoveryIds.length,3);
-  assert.equal(priorityOf('logaritmos'),'Complementario según tu programa');
-  assert.equal(priorityOf('signos'),'Ruta esencial');
+  assert.equal(priorityOf('logaritmos'),'Recomendado');
+  assert.equal(priorityOf('signos'),'Fundamental');
+  assert.equal(priorityOf('cientifica'),'Complementario');
+  const weeks=essentialStages.filter(stage=>!stage.conditional);
+  assert.equal(weeks.length,5);
+  assert.deepEqual([0,1].map(i=>weeks.reduce((total,week)=>total+week.hours[i],0)),[40,55]);
 });

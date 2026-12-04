@@ -42,7 +42,7 @@ export const trigonometryLessons = {
     ],
     examples:[
       W('Arco de 6 cm en radio 3 cm','Formar una razón de longitudes.',['θ=s/r=6/3.','El ángulo es 2 radianes.','Si radio y arco se duplican, 12/6 sigue dando 2.'],'La unidad de longitud se cancela.'),
-      W('Convertir 150°','Usar equivalencia de media vuelta.',['150×π/180=5π/6.','La misma posición corresponde a 150°.','No se aproxima π para conservar una forma exacta.'],'5π/6×180/π=150°.'),
+      W('Convertir 150° a radianes','Usar equivalencia de media vuelta.',['150×π/180=5π/6.','La misma posición corresponde a 150°.','No se aproxima π para conservar una forma exacta.'],'5π/6×180/π=150°.',String.raw`150^\circ\cdot\frac{\pi\,\mathrm{rad}}{180^\circ}`),
       W('Ángulo π en el círculo unitario','Ubicar antes de recordar valores.',['Es media vuelta desde (1,0).','El punto es (−1,0).','cosπ=−1 y senπ=0.'],'El coseno es coordenada con signo, no longitud siempre positiva.'),
       W('Comparar π/3 y 7π/3','Separar posición y vueltas.',['7π/3−π/3=2π.','Llegan al mismo punto del círculo.','El segundo incluye una vuelta completa adicional.'],'Las razones coinciden, pero los giros acumulados son diferentes.'),
     ],
@@ -121,7 +121,7 @@ export const trigonometryLessons = {
       C(2,'comparacion','El período de tanx es…',['π.','2 solamente.','No existe porque tiene asíntotas.'],0,'La función repite ramas cada π aunque tenga entradas excluidas.',['Compara sen y cos al sumar π.','Ambos cambian de signo.','El cociente se conserva.']),
       C(2,'error','¿Puede asignarse una amplitud finita a tanx en todo su dominio?',['No: sus valores no están acotados.','Sí: siempre 1.','Sí: π.'],0,'No tiene máximo y mínimo globales como seno y coseno.',['Observa cerca de una asíntota.','El cociente crece en magnitud.','No queda en una banda finita.']),
       N(3,'contexto','H(t)=3+2cos(πt/6). ¿Cuál es el período en unidades de tiempo?',12,['El argumento debe avanzar 2π.','πT/6=2π.','T=12.'],['El período es 12.','La amplitud es 2, otra magnitud.','Las unidades son las de t.']),
-      N(3,'procedimiento','Para ese modelo H(t), ¿cuál es la altura mínima?',1,['El coseno mínimo es −1.','3+2(−1).','Resta 2 de 3.'],['La altura mínima es 1.','El máximo es 5.','La línea media es 3.']),
+      N(3,'procedimiento','Para H(t)=3+2cos(πt/6), ¿cuál es la altura mínima?',1,['El coseno mínimo es −1.','3+2(−1).','Resta 2 de 3.'],['La altura mínima es 1.','El máximo es 5.','La línea media es 3.']),
       C(3,'transferencia','Si un fenómeno repite alturas, ¿basta ver dos máximos para probar que siempre será periódico?',['No: hace falta un modelo y datos que respalden la repetición.','Sí: dos puntos prueban cualquier ley.','No puede modelarse con trigonometría.'],0,'Una observación sugiere un patrón, pero no demuestra validez ilimitada del modelo.',['Distingue evidencia y certeza.','Compara más ciclos.','Revisa supuestos físicos.']),
     ],
     paper:{prompt:'Dibuja un ciclo de y=2cosx−1 usando cinco ángulos notables. Marca línea media, rango, amplitud y período.',

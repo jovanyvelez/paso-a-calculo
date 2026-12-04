@@ -10,7 +10,7 @@ export const calculusLessons = {
     ],
     examples:[
       W('lim(x→3)(2x+1)','Usar continuidad de un polinomio.',['La regla no tiene restricciones cerca de 3.','Al ser polinomio, se puede evaluar para el límite.','2(3)+1=7.'],'En 2,9 y 3,1 produce 6,8 y 7,2; la tabla es ilustración, no la justificación completa.'),
-      W('lim(x→1)(3x−1)/(x+1)','Comprobar antes el denominador.',['En 1 el denominador vale 2, no cero.','La función racional es continua allí.','El límite es (3−1)/(1+1)=1.'],'No se necesita factorizar si sustituir ya es válido.'),
+      W('Límite de (3x−1)/(x+1) cuando x se acerca a 1','Comprobar antes el denominador.',['En 1 el denominador vale 2, no cero.','La función racional es continua allí.','El límite es (3−1)/(1+1)=1.'],'No se necesita factorizar si sustituir ya es válido.',String.raw`\lim_{x\to1}\frac{3x-1}{x+1}`),
       W('f(x)=x+2 si x≠1; f(1)=10','Separar tendencia de valor asignado.',['Cerca de 1 las salidas siguen x+2.','El límite es 3.','El valor puntual es 10: la función no es continua en 1.'],'Cambiar un valor aislado no cambia la tendencia de los vecinos.'),
       W('f(x)=2 para x<0 y 5 para x≥0','Comparar ambas aproximaciones.',['Por izquierda se obtiene 2.','Por derecha se obtiene 5.','No existe un único límite bilateral real en cero.'],'El promedio 3,5 no es una tendencia compartida.'),
     ],
@@ -49,7 +49,7 @@ export const calculusLessons = {
     questions:[
       C(0,'interpretacion','x→2⁻ significa…',['Entradas menores que 2 acercándose a 2.','Salidas negativas.','Usar únicamente x=−2.'],0,'La dirección se refiere a las entradas, no al signo de salidas.',['Ubica el 2 en la recta.','Elige vecinos a su izquierda.','Pueden ser 1,9 o 1,99.']),
       N(0,'procedimiento','f(x)=x+1 si x<2 y 5 si x≥2. Calcula el límite izquierdo en 2.',3,['Desde la izquierda x<2.','Usa x+1.','La tendencia es 2+1.'],['El lateral izquierdo vale 3.','No es f(2)=5.','El tramo determina los vecinos.']),
-      N(0,'procedimiento','Para la misma función, calcula el límite derecho en 2.',5,['Desde derecha x>2.','El segundo tramo es constante 5.','Su tendencia conserva ese valor.'],['El derecho vale 5.','No depende de qué tan cerca esté x.','Es diferente del izquierdo.']),
+      N(0,'procedimiento','Si f(x)=x+1 para x<2 y f(x)=5 para x≥2, calcula el límite derecho en 2.',5,['Desde derecha x>2.','El segundo tramo es constante 5.','Su tendencia conserva ese valor.'],['El derecho vale 5.','No depende de qué tan cerca esté x.','Es diferente del izquierdo.']),
       C(1,'comparacion','Si los laterales son 3 y 5, el bilateral…',['No existe como límite real finito.','Es 4.','Es f(a) cualquiera que sea.'],0,'La condición exige un mismo valor de aproximación.',['Compara los lados.','Son distintos.','No promedies.']),
       N(1,'procedimiento','Si ambos laterales valen 6, ¿cuál es el límite bilateral?',6,['Usa el valor común.','No se suman los lados.','El acuerdo determina 6.'],['El límite vale 6.','El valor puntual aún puede ser otro.','Son preguntas separadas.']),
       C(1,'error','Si solo conoces f(a)=3, ¿conoces su límite?',['No: faltan los vecinos.','Sí: siempre es 3.','Sí: siempre es 0.'],0,'Una asignación aislada no determina aproximaciones.',['Imagina un salto.','O un hueco reasignado.','El punto no revela el entorno.']),

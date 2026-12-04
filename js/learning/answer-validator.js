@@ -13,7 +13,11 @@ export function parseAnswer(raw) {
 export function validateAnswer(raw, expected) {
   const value = parseAnswer(raw);
   if (value === null) return { valid: false, correct: false };
-  return { valid: true, correct: Math.abs(value - expected) <= 0.0001 * Math.max(1, Math.abs(expected)) };
+  // Permit rounding to four decimal places for non-integers, without a
+  // tolerance that grows with the magnitude of an exact count.
+  const rounding = Number.isInteger(expected) ? 0 : 0.00005;
+  const representation = Math.min(1e-8, Number.EPSILON * Math.abs(expected) * 4);
+  return { valid: true, correct: Math.abs(value - expected) <= rounding + representation };
 }
 export function validateQuestion(raw, question) {
   if(question.type==='choice') {
