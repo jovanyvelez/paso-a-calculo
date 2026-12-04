@@ -11,6 +11,13 @@ export function dashboard() {
   const startIndex = Math.max(0, modules.findIndex(m => m.id === next.module));
   const visible = modules.slice(Math.min(startIndex, modules.length-4), Math.min(startIndex, modules.length-4) + 4);
   return `<div class="page">${pageHeading(name, 'Este es tu espacio. Respira, confía y da el siguiente paso.', 'A tu ritmo, sin comparaciones')}
+  <section class="dedication" aria-label="Dedicatoria">
+    <div class="dedication-flower" aria-hidden="true">✦</div>
+    <p class="dedication-kicker">CON TODO MI AMOR</p>
+    <p class="dedication-text">Para <strong>Mariana</strong>, mi querida hija.</p>
+    <p class="dedication-note">Que cada paso que des aquí te recuerde que puedes aprender, equivocarte y volver a intentarlo. Este espacio lo hice pensando en ti.</p>
+    <span class="dedication-sign">Con amor, tu papá</span>
+  </section>
   <div class="dashboard-grid"><div>
     <section class="hero"><div class="hero-content"><div class="eyebrow">${icon('spark', 13)} TU CAMINO HACIA CÁLCULO</div>
       <h2>Las matemáticas<br>también son <em class="serif">para ti.</em></h2>

@@ -37,6 +37,8 @@ try {
   };
   const noOverflow=async(label)=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,label);
   await go('inicio','¡Hola');
+  assert.ok((await page.locator('.dedication').innerText()).includes('Mariana'));
+  assert.ok((await page.locator('.dedication').innerText()).includes('mi querida hija'));
   await page.screenshot({path:path.join(artifacts,'inicio.png'),fullPage:true});
   // Theme preference is independent from the student profile and survives reload.
   await page.locator('[data-action=theme-menu]').click();
